@@ -188,7 +188,7 @@ prop(npc,new THREE.BoxGeometry(.82,.48,.4),npcArmor,[0,1.05,0],[1,1,1]);
 for(const side of [-1,1]){prop(npc,new THREE.CapsuleGeometry(.12,.62,4,8),npcSuit,[side*.43,.92,0],[1,1,1]);prop(npc,new THREE.CapsuleGeometry(.14,.68,4,8),npcArmor,[side*.2,.28,0],[1,1,1]);}
 const npcLight=prop(npc,new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial({color:0xe6bd78}),[0,2.28,0],[1,1,1]);
 const questText=document.getElementById("questText"),interactButton=document.getElementById("interact"),message=document.getElementById("message");
-let questState="available",coresRecovered=0,playerHealth=100,credits=0,playerLevel=1,playerXP=0,fireCooldown=0,enemyAttackCooldown=0,lootItems=[];const discoveries=document.getElementById("discoveries"),discoveryName=document.getElementById("discoveryName"),damageVignette=document.getElementById("damageVignette");let discoveryTimer=0,damageFlash=0,respawnTimer=0,elapsedTime=0,lastDamageTime=0;
+let questState="available",coresRecovered=0,playerHealth=100,credits=0,playerLevel=1,playerXP=0,levelUpNotice=false,fireCooldown=0,enemyAttackCooldown=0,lootItems=[];const discoveries=document.getElementById("discoveries"),discoveryName=document.getElementById("discoveryName"),damageVignette=document.getElementById("damageVignette");let discoveryTimer=0,damageFlash=0,respawnTimer=0,elapsedTime=0,lastDamageTime=0;
 const enemyParts=[],enemies=[];
 function createEnemy(x,z,index){
  const group=new THREE.Group();scene.add(group);
@@ -255,7 +255,7 @@ function loadGame(showMessage=false){
 }
 
 function updateProgressUI(){const needed=100+(playerLevel-1)*50;xpFill.style.width=(playerXP/needed*100)+"%";levelText.textContent="LEVEL "+playerLevel+" · "+playerXP+" / "+needed+" XP";}
-function awardXP(amount){if(playerLevel>=100)return;playerXP+=amount;let gained=0;while(playerLevel<100&&playerXP>=100+(playerLevel-1)*50){playerXP-=100+(playerLevel-1)*50;playerLevel++;gained++;}updateProgressUI();saveDirty=true;if(gained)message.textContent="LEVEL UP · LEVEL "+playerLevel+" · DAMAGE INCREASED";}
+function awardXP(amount){if(playerLevel>=100)return;playerXP+=amount;let gained=0;while(playerLevel<100&&playerXP>=100+(playerLevel-1)*50){playerXP-=100+(playerLevel-1)*50;playerLevel++;gained++;}updateProgressUI();saveDirty=true;if(gained)levelUpNotice=true;}
 function updateQuestUI(){
  if(questState==="available")questText.textContent="Mara Venn · Speak to the outpost scout.";
  else if(questState==="active")questText.textContent="Recover alien data cores · "+coresRecovered+" / 3";
@@ -334,7 +334,7 @@ if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,1),lootMat);
    core.position.set(aimedEnemy.group.position.x,aimedEnemy.group.position.y+.65,aimedEnemy.group.position.z);core.castShadow=true;scene.add(core);
    lootItems.push({mesh:core,sourceY:core.position.y,phase:Math.random()*6.28});
-   message.textContent="HOSTILE ELIMINATED · DATA CORE DROPPED";
+   message.textContent=levelUpNotice?"LEVEL UP · LEVEL "+playerLevel+" · DAMAGE INCREASED":"HOSTILE ELIMINATED · DATA CORE DROPPED";levelUpNotice=false;
   }
  }
 }else{
