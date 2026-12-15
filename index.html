@@ -9,12 +9,12 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#f4f5f7;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}#brand{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:10px;letter-spacing:.22em;color:#c7d1df;text-shadow:0 2px 12px #000}#brand b{display:block;font-size:21px;letter-spacing:.3em;color:white}#help{position:absolute;right:20px;top:max(22px,env(safe-area-inset-top));font-size:10px;letter-spacing:.12em;line-height:1.8;text-align:right;color:#d5dfed;text-shadow:0 2px 12px #000}
 #quest{position:absolute;right:18px;top:max(18px,env(safe-area-inset-top));width:min(220px,46vw);padding:11px 13px;background:#101923c9;border:1px solid #dce8ff38;border-radius:6px;font-size:10px;letter-spacing:.1em;text-shadow:0 2px 8px #000}#quest strong{display:block;color:#e8c98f;font-size:9px;letter-spacing:.2em;margin-bottom:6px}#questText{font-size:11px;line-height:1.45;letter-spacing:.03em;color:#e6edf5}#interact{display:none;position:absolute;right:20px;bottom:calc(34px + env(safe-area-inset-bottom));pointer-events:auto;border:1px solid #e7d2a080;background:#1b2733e8;color:#f6e4bb;padding:13px 17px;border-radius:6px;font-weight:700;font-size:10px;letter-spacing:.15em;touch-action:manipulation}#interact.visible{display:block}#joystick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid #d9e7ff66;background:#b7d2f018;box-shadow:inset 0 0 32px #cce0ff18;pointer-events:auto;touch-action:none}#stick{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#eaf2ff88;border:1px solid #fff;box-shadow:0 4px 20px #000b}
-#stats{position:absolute;left:20px;top:max(18px,env(safe-area-inset-top));width:170px;padding:10px 12px;background:#101923a8;border:1px solid #dce8ff30;border-radius:5px;font-size:10px;letter-spacing:.12em;text-shadow:0 2px 8px #000}#stats span{color:#b9c8d8}#healthTrack,#enemyTrack{height:6px;margin:7px 0;background:#ffffff30;border-radius:8px;overflow:hidden}#healthFill{display:block;width:100%;height:100%;background:#8bd6a2}#healthText{font-size:11px}#credits{display:block;margin-top:7px;color:#e6c98b}#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.9}#crosshair i{position:absolute;background:#f4f4e8;box-shadow:0 0 4px #000;width:2px;height:7px;left:10px}#crosshair i:first-child{top:0}#crosshair i:last-child{bottom:0}#targetInfo{position:absolute;top:50%;left:50%;transform:translate(-50%,22px);width:150px;text-align:center;font-size:9px;letter-spacing:.14em;text-shadow:0 2px 8px #000;opacity:0}#targetInfo.visible{opacity:1}#enemyFill{display:block;width:100%;height:100%;background:#e77c67}#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321b8;color:#e2eaf5;font-size:10px;letter-spacing:.16em;white-space:nowrap;backdrop-filter:blur(8px)}
+#stats{position:absolute;left:20px;top:max(18px,env(safe-area-inset-top));width:170px;padding:10px 12px;background:#101923a8;border:1px solid #dce8ff30;border-radius:5px;font-size:10px;letter-spacing:.12em;text-shadow:0 2px 8px #000}#stats span{color:#b9c8d8}#healthTrack,#enemyTrack{height:6px;margin:7px 0;background:#ffffff30;border-radius:8px;overflow:hidden}#healthFill{display:block;width:100%;height:100%;background:#8bd6a2}#healthText{font-size:11px}#credits{display:block;margin-top:7px;color:#e6c98b}#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.9}#crosshair i{position:absolute;background:#f4f4e8;box-shadow:0 0 4px #000;width:2px;height:7px;left:10px}#crosshair i:first-child{top:0}#crosshair i:last-child{bottom:0}#targetInfo{position:absolute;top:50%;left:50%;transform:translate(-50%,22px);width:150px;text-align:center;font-size:9px;letter-spacing:.14em;text-shadow:0 2px 8px #000;opacity:0}#targetInfo.visible{opacity:1}#enemyFill{display:block;width:100%;height:100%;background:#e77c67}#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321d9;color:#e2eaf5;font-size:10px;letter-spacing:.12em;white-space:nowrap;backdrop-filter:blur(8px);max-width:82vw;overflow:hidden;text-overflow:ellipsis}#discoveries{position:absolute;left:50%;top:calc(22% + env(safe-area-inset-top));transform:translateX(-50%);padding:12px 18px;background:#10232be8;border:1px solid #83e4d477;border-radius:5px;text-align:center;opacity:0;transition:opacity .35s;letter-spacing:.14em;font-size:10px;text-shadow:0 2px 8px #000}#discoveries.visible{opacity:1}#discoveries b{display:block;color:#9cebdc;font-size:13px;margin-top:4px}#worldStatus{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));font-size:9px;letter-spacing:.12em;color:#c7d5df;text-shadow:0 2px 8px #000;text-align:right}#damageVignette{position:absolute;inset:0;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,transparent 38%,#b83f3870 100%)}
 @media(min-width:700px){#joystick{width:136px;height:136px;left:30px;bottom:30px}#stick{left:43px;top:43px}}
 </style>
 </head>
 <body>
-<div id="hud"><div id="stats"><span>VITALS</span><div id="healthTrack"><i id="healthFill"></i></div><b id="healthText">100 / 100</b><small id="credits">CREDITS · 0</small></div><div id="quest"><strong>ACTIVE CONTRACT</strong><div id="questText">Find Mara Venn at the field outpost.</div></div><button id="interact" type="button">TALK</button><div id="crosshair"><i></i><i></i></div><div id="targetInfo"><b id="targetName">HOSTILE LIFEFORM</b><div id="enemyTrack"><i id="enemyFill"></i></div><small id="targetStatus">SCANNING</small></div><div id="joystick"><div id="stick"></div></div><div id="message">AIM AT HOSTILES TO FIRE AUTOMATICALLY</div></div>
+<div id="hud"><div id="stats"><span>VITALS</span><div id="healthTrack"><i id="healthFill"></i></div><b id="healthText">100 / 100</b><small id="credits">CREDITS · 0</small></div><div id="quest"><strong>ACTIVE CONTRACT</strong><div id="questText">Find Mara Venn at the field outpost.</div></div><button id="interact" type="button">TALK</button><div id="crosshair"><i></i><i></i></div><div id="targetInfo"><b id="targetName">HOSTILE LIFEFORM</b><div id="enemyTrack"><i id="enemyFill"></i></div><small id="targetStatus">SCANNING</small></div><div id="joystick"><div id="stick"></div></div><div id="discoveries">LOCATION DISCOVERED<b id="discoveryName">THE FRONTIER</b></div><div id="worldStatus">SECTOR 01 · ORPHEUS LOWLANDS</div><div id="damageVignette"></div><div id="message">AIM AT HOSTILES TO FIRE AUTOMATICALLY</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -139,6 +139,18 @@ const motePositions=[];for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=
 const motesGeo=new THREE.BufferGeometry();motesGeo.setAttribute('position',new THREE.Float32BufferAttribute(motePositions,3));
 const motes=new THREE.Points(motesGeo,new THREE.PointsMaterial({color:0x9cebdc,size:.09,transparent:true,opacity:.52,sizeAttenuation:true}));scene.add(motes);
 
+// Exploration landmarks and recoverable supply caches.
+const landmarkMat=mat(0x52636a,.65,.4),landmarkGlow=new THREE.MeshStandardMaterial({color:0x86e5d3,emissive:0x267c70,emissiveIntensity:1.4,metalness:.25,roughness:.25});
+const landmarks=[{name:"THE GLASS GARDEN",x:27,z:15},{name:"RELAY SPIRE",x:-34,z:-24},{name:"THE SHATTERED BASIN",x:39,z:-43}];
+const landmarkObjects=[];
+for(let i=0;i<landmarks.length;i++){const l=landmarks[i],g=new THREE.Group();scene.add(g);g.position.set(l.x,terrainHeight(l.x,l.z)-.15,l.z);
+ if(i===0){for(let j=0;j<7;j++){const a=j*Math.PI*2/7,cr=new THREE.Mesh(new THREE.ConeGeometry(.48,2.4+(j%3)*.55,5),crystalMat);cr.position.set(Math.cos(a)*1.4,1.15,Math.sin(a)*1.4);g.add(cr);}const core=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),landmarkGlow);core.position.y=2.9;g.add(core);}
+ else if(i===1){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.42,8,8),landmarkMat);pole.position.y=4;g.add(pole);const dish=new THREE.Mesh(new THREE.SphereGeometry(1.65,16,10,0,Math.PI*2,0,Math.PI*.55),wreckTrim);dish.position.y=7.4;dish.rotation.x=Math.PI;g.add(dish);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),landmarkGlow);lamp.position.y=8.5;g.add(lamp);for(let j=0;j<3;j++){const arm=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.12),landmarkMat);arm.position.set(0,2+j*1.7,0);arm.rotation.y=j*1.05;g.add(arm);}}
+ else{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.16,8,36),wreckTrim);ring.rotation.x=Math.PI/2;ring.position.y=.35;g.add(ring);for(let j=0;j<5;j++){const shard=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6+(j%3)*.5,5),crystalMat);const a=j*Math.PI*2/5;shard.position.set(Math.cos(a)*1.1,.8,Math.sin(a)*1.1);g.add(shard);}}
+ const marker=new THREE.Mesh(new THREE.TorusGeometry(1.35,.055,6,32),landmarkGlow);marker.rotation.x=Math.PI/2;marker.position.y=.08;g.add(marker);landmarkObjects.push({data:l,group:g,discovered:false,marker});}
+const cacheMat=mat(0x475b62,.55,.55),cacheGlow=new THREE.MeshStandardMaterial({color:0xe7b86f,emissive:0x8d4e19,emissiveIntensity:1.1,metalness:.3,roughness:.3}),supplyCaches=[];
+for(let i=0;i<7;i++){const a=i*2.31,r=17+(i%4)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+5,z+8)<10)continue;const g=new THREE.Group();scene.add(g);g.position.set(x,terrainHeight(x,z)-.12,z);const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.78),cacheMat);box.position.y=.42;box.castShadow=true;g.add(box);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,.82),wreckTrim);lid.position.set(0,.84,0);g.add(lid);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),cacheGlow);lamp.position.set(0,1.08,-.4);g.add(lamp);const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,24),cacheGlow);halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);supplyCaches.push({group:g,opened:false,phase:i*.8});}
+
 // Invisible first-person movement anchor. No player mesh is rendered.
 const player=new THREE.Object3D();
 scene.add(player);
@@ -163,7 +175,7 @@ prop(npc,new THREE.BoxGeometry(.82,.48,.4),npcArmor,[0,1.05,0],[1,1,1]);
 for(const side of [-1,1]){prop(npc,new THREE.CapsuleGeometry(.12,.62,4,8),npcSuit,[side*.43,.92,0],[1,1,1]);prop(npc,new THREE.CapsuleGeometry(.14,.68,4,8),npcArmor,[side*.2,.28,0],[1,1,1]);}
 const npcLight=prop(npc,new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial({color:0xe6bd78}),[0,2.28,0],[1,1,1]);
 const questText=document.getElementById("questText"),interactButton=document.getElementById("interact"),message=document.getElementById("message");
-let questState="available",coresRecovered=0,playerHealth=100,credits=0,fireCooldown=0,enemyAttackCooldown=0,lootItems=[];
+let questState="available",coresRecovered=0,playerHealth=100,credits=0,fireCooldown=0,enemyAttackCooldown=0,lootItems=[];const discoveries=document.getElementById("discoveries"),discoveryName=document.getElementById("discoveryName"),damageVignette=document.getElementById("damageVignette");let discoveryTimer=0,damageFlash=0,respawnTimer=0,elapsedTime=0,lastDamageTime=0;
 const enemyParts=[],enemies=[];
 function createEnemy(x,z,index){
  const group=new THREE.Group();scene.add(group);
@@ -178,10 +190,10 @@ function createEnemy(x,z,index){
  part(new THREE.SphereGeometry(.105,12,8),eye,[-.2,2.02,-.43],[1,1,.6]);
  part(new THREE.SphereGeometry(.105,12,8),eye,[.2,2.02,-.43],[1,1,.6]);
  group.position.set(x,terrainHeight(x,z)-.18,z);
- const enemyData={group,parts,health:80,maxHealth:80,alive:true,attackCooldown:Math.random()*.8,index};
+ group.scale.setScalar(index%3===1?1.18:index%3===2?.88:1);const enemyData={group,parts,health:index%3===1?125:80,maxHealth:index%3===1?125:80,alive:true,attackCooldown:Math.random()*.8,index,spawnX:x,spawnZ:z,respawnAt:0};if(index%3===1){const crest=new THREE.Mesh(new THREE.ConeGeometry(.3,.85,5),dark);crest.position.set(0,2.55,.02);group.add(crest);parts.push(crest);enemyParts.push(crest);}if(index%3===2){const dorsal=new THREE.Mesh(new THREE.ConeGeometry(.32,.9,5),skin);dorsal.position.set(0,1.5,.48);dorsal.rotation.x=Math.PI/2;group.add(dorsal);parts.push(dorsal);enemyParts.push(dorsal);}
  enemies.push(enemyData);return enemyData;
 }
-createEnemy(12,-22,0);createEnemy(-19,-30,1);createEnemy(25,-39,2);
+createEnemy(12,-22,0);createEnemy(-19,-30,1);createEnemy(25,-39,2);createEnemy(34,8,3);createEnemy(-36,12,4);createEnemy(8,-52,5);createEnemy(-48,-42,6);
 const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);
 const targetInfo=document.getElementById("targetInfo"),enemyFill=document.getElementById("enemyFill"),targetStatus=document.getElementById("targetStatus"),healthFill=document.getElementById("healthFill"),healthText=document.getElementById("healthText"),creditsText=document.getElementById("credits");
 function updateQuestUI(){
@@ -213,11 +225,11 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);fireCooldown-=dt;enemyAttackCooldown-=dt;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;fireCooldown-=dt;enemyAttackCooldown-=dt;if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
 let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
 forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
 move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
-if(input>.08){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);}
+if(input>.08&&playerHealth>0&&respawnTimer<=0){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);}
 player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
 camera.position.set(player.position.x,player.position.y+1.68,player.position.z);
 const cp=Math.cos(pitch);cameraTarget.set(camera.position.x-Math.sin(yaw)*cp,camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*cp);camera.lookAt(cameraTarget);
@@ -228,7 +240,7 @@ interactButton.classList.toggle("visible",nearScout);
 interactButton.textContent=questState==="available"?"ACCEPT CONTRACT":questState==="return"?"CLAIM REWARD":"TALK TO MARA";
 npc.rotation.y=Math.atan2(player.position.x-npc.position.x,player.position.z-npc.position.z);
 beaconLamp.material.opacity=.65+Math.sin(performance.now()*.004)*.3;
-// Hostiles pursue only when the player gets close. Every creature has its own health and attack timer.
+// Discover landmarks and collect field supply caches.\nfor(const point of landmarkObjects){if(!point.discovered&&Math.hypot(player.position.x-point.data.x,player.position.z-point.data.z)<7){point.discovered=true;discoveryName.textContent=point.data.name;discoveries.classList.add("visible");discoveryTimer=4.2;credits+=60;creditsText.textContent="CREDITS · "+credits;message.textContent=point.data.name+" DISCOVERED · +60 CREDITS";}}\nfor(const cache of supplyCaches){if(cache.opened)continue;cache.group.rotation.y=Math.sin(elapsedTime*.6+cache.phase)*.035;if(Math.hypot(player.position.x-cache.group.position.x,player.position.z-cache.group.position.z)<2.1){cache.opened=true;cache.group.children[1].rotation.z=-.85;cache.group.children[1].position.y=1.12;credits+=85;playerHealth=Math.min(100,playerHealth+25);creditsText.textContent="CREDITS · "+credits;healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";message.textContent="SUPPLY CACHE OPENED · +85 CREDITS · VITALS RESTORED";}}\n// Hostiles pursue only when the player gets close. Every creature has its own health and attack timer.
 for(const enemyData of enemies){
  if(!enemyData.alive)continue;
  const dx=player.position.x-enemyData.group.position.x,dz=player.position.z-enemyData.group.position.z,dist=Math.hypot(dx,dz);
@@ -236,21 +248,21 @@ for(const enemyData of enemies){
  enemyData.group.position.y=terrainHeight(enemyData.group.position.x,enemyData.group.position.z)-.18;
  enemyData.group.rotation.y=Math.atan2(dx,dz);
  enemyData.attackCooldown-=dt;
- if(dist<2.5&&enemyData.attackCooldown<=0){playerHealth=Math.max(0,playerHealth-7);enemyData.attackCooldown=1.15;healthFill.style.width=playerHealth+"%";healthText.textContent=playerHealth+" / 100";if(playerHealth<=0)message.textContent="VITALS CRITICAL · WITHDRAW FROM HOSTILES";}
+ if(dist<2.5&&enemyData.attackCooldown<=0&&playerHealth>0&&respawnTimer<=0){playerHealth=Math.max(0,playerHealth-(enemyData.maxHealth>100?11:7));enemyData.attackCooldown=1.15;lastDamageTime=elapsedTime;damageFlash=.28;damageVignette.style.opacity=".72";healthFill.style.width=playerHealth+"%";healthText.textContent=playerHealth+" / 100";if(playerHealth<=0){respawnTimer=3.2;message.textContent="SUIT FAILURE · EMERGENCY RECOVERY IN PROGRESS";}}
 }
 // Automatic weapon locks onto the creature directly under the crosshair.
 raycaster.setFromCamera(centerAim,camera);
 let aimedEnemy=null,aimedHit=null,nearest=Infinity;
 for(const enemyData of enemies){if(!enemyData.alive)continue;const hits=raycaster.intersectObjects(enemyData.parts,false);if(hits.length&&hits[0].distance<32&&hits[0].distance<nearest){nearest=hits[0].distance;aimedEnemy=enemyData;aimedHit=hits[0];}}
 targetInfo.classList.toggle("visible",!!aimedEnemy);
-if(aimedEnemy){
+if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
  targetStatus.textContent="TARGET ACQUIRED · AUTO FIRE";
  enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
  if(fireCooldown<=0){
   aimedEnemy.health=Math.max(0,aimedEnemy.health-16);fireCooldown=.24;
   enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
   if(aimedEnemy.health<=0){
-   aimedEnemy.alive=false;aimedEnemy.group.visible=false;
+   aimedEnemy.alive=false;aimedEnemy.group.visible=false;aimedEnemy.respawnAt=elapsedTime+24;credits+=35;creditsText.textContent="CREDITS · "+credits;
    const lootMat=new THREE.MeshStandardMaterial({color:0x68e2c1,emissive:0x176d5a,emissiveIntensity:1.2,metalness:.35,roughness:.25});
    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,1),lootMat);
    core.position.set(aimedEnemy.group.position.x,aimedEnemy.group.position.y+.65,aimedEnemy.group.position.z);core.castShadow=true;scene.add(core);
@@ -262,7 +274,7 @@ if(aimedEnemy){
  const remaining=enemies.filter(e=>e.alive).length;
  targetStatus.textContent=remaining===0?"AREA CLEAR":"SCANNING · "+remaining+" HOSTILES";
 }
-// Collect dropped cores and advance the contract.
+// Respawn wildlife after a quiet interval, keeping explored areas alive.\nfor(const enemyData of enemies){if(!enemyData.alive&&enemyData.respawnAt>0&&elapsedTime>=enemyData.respawnAt){enemyData.alive=true;enemyData.health=enemyData.maxHealth;enemyData.group.position.set(enemyData.spawnX,terrainHeight(enemyData.spawnX,enemyData.spawnZ)-.18,enemyData.spawnZ);enemyData.group.visible=true;enemyData.attackCooldown=2.5;enemyData.respawnAt=0;}}\n// Collect dropped cores and advance the contract.
 for(let i=lootItems.length-1;i>=0;i--){
  const item=lootItems[i];item.mesh.rotation.y+=dt*1.8;item.mesh.position.y=item.sourceY+Math.sin(performance.now()*.003+item.phase)*.13;
  if(player.position.distanceTo(item.mesh.position)<1.8){
@@ -271,7 +283,7 @@ for(let i=lootItems.length-1;i>=0;i--){
   else{credits+=25;creditsText.textContent="CREDITS · "+credits;message.textContent="DATA CORE COLLECTED · +25 CREDITS";}
  }
 }
-stars.rotation.y+=dt*.0015;ringPlanet.rotation.y+=dt*.012;motes.rotation.y+=dt*.008;renderer.render(scene,camera);}
+stars.rotation.y+=dt*.0015;ringPlanet.rotation.y+=dt*.012;motes.rotation.y+=dt*.008;for(const point of landmarkObjects)point.marker.rotation.z+=dt*.35;renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
 </script>
