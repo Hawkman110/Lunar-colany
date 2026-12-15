@@ -51,6 +51,7 @@ addEventListener('resize',resize);resize();
 const TILE=64, WORLD=5600, seed=73191;
 function coastRadius(a){return WORLD*(.405+.045*Math.sin(a*3+.7)+.027*Math.sin(a*5-1.2)+.018*Math.cos(a*9+.4)+.012*Math.sin(a*13))}
 function islandContains(x,y,padding=0){const dx=x-WORLD/2,dy=y-WORLD/2,a=Math.atan2(dy,dx),r=Math.hypot(dx,dy);return r<coastRadius(a)-padding}
+const biomeCenters=[{name:'forest',x:.27,y:.29},{name:'marsh',x:.70,y:.29},{name:'highland',x:.29,y:.70},{name:'ashland',x:.70,y:.70}];
 function biomeAt(x,y){const nx=x/WORLD,ny=y/WORLD;let best='forest',bd=Infinity;for(const b of biomeCenters){const dx=(nx-b.x)*1.15,dy=ny-b.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=b.name}}return best}
 function rand(n){let x=Math.sin(n*127.1+seed*311.7)*43758.5453;return x-Math.floor(x)}
 const player={x:WORLD/2,y:WORLD/2,r:12,speed:158,health:100,hunger:100,tired:0};
@@ -108,7 +109,6 @@ function updateUI(){
 }
 function pointInWater(x,y){if(!islandContains(x,y,20))return true;for(const l of waters){const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry;if(dx*dx+dy*dy<.78)return true}return false}
 function drawWater(){for(const l of waters){const p=screen(l);if(p.x<-l.rx-40||p.x>W+l.rx+40||p.y<-l.ry-40||p.y>H+l.ry+40)continue;ctx.save();ctx.translate(p.x,p.y);ctx.beginPath();l.points.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle='#202f30';ctx.fill();ctx.strokeStyle='#718078';ctx.lineWidth=5;ctx.stroke();ctx.clip();const g=ctx.createLinearGradient(-l.rx,-l.ry,l.rx,l.ry);g.addColorStop(0,'#405c5a');g.addColorStop(.5,'#294446');g.addColorStop(1,'#1d3337');ctx.fillStyle=g;ctx.fillRect(-l.rx-10,-l.ry-10,l.rx*2+20,l.ry*2+20);ctx.strokeStyle='#a9bdbd55';ctx.lineWidth=2;for(let j=-2;j<=2;j++){const yy=j*l.ry*.29+Math.sin(performance.now()/1700+l.id)*4;ctx.beginPath();ctx.moveTo(-l.rx*.55,yy);ctx.quadraticCurveTo(0,yy-5,l.rx*.55,yy+2);ctx.stroke()}ctx.restore()}}
-const biomeCenters=[{name:'forest',x:.27,y:.29},{name:'marsh',x:.70,y:.29},{name:'highland',x:.29,y:.70},{name:'ashland',x:.70,y:.70}];
 
 function drawGround(){
  // Ocean fills the entire canvas; only the irregular island silhouette receives terrain.
