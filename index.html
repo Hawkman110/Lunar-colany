@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080d18">
-<title>LUNAR — Colony 01</title>
+<title>ORPHEUS-7 — Frontier</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#f4f5f7;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}#brand{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:10px;letter-spacing:.22em;color:#c7d1df;text-shadow:0 2px 12px #000}#brand b{display:block;font-size:21px;letter-spacing:.3em;color:white}#help{position:absolute;right:20px;top:max(22px,env(safe-area-inset-top));font-size:10px;letter-spacing:.12em;line-height:1.8;text-align:right;color:#d5dfed;text-shadow:0 2px 12px #000}
 #joystick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid #d9e7ff66;background:#b7d2f018;box-shadow:inset 0 0 32px #cce0ff18;pointer-events:auto;touch-action:none}#stick{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#eaf2ff88;border:1px solid #fff;box-shadow:0 4px 20px #000b}
-#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321b8;color:#e2eaf5;font-size:10px;letter-spacing:.16em;white-space:nowrap;backdrop-filter:blur(8px)}
+#stats{position:absolute;left:20px;top:88px;width:170px;padding:10px 12px;background:#101923a8;border:1px solid #dce8ff30;border-radius:5px;font-size:10px;letter-spacing:.12em;text-shadow:0 2px 8px #000}#stats span{color:#b9c8d8}#healthTrack,#enemyTrack{height:6px;margin:7px 0;background:#ffffff30;border-radius:8px;overflow:hidden}#healthFill{display:block;width:100%;height:100%;background:#8bd6a2}#healthText{font-size:11px}#credits{display:block;margin-top:7px;color:#e6c98b}#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.9}#crosshair i{position:absolute;background:#f4f4e8;box-shadow:0 0 4px #000;width:2px;height:7px;left:10px}#crosshair i:first-child{top:0}#crosshair i:last-child{bottom:0}#targetInfo{position:absolute;top:50%;left:50%;transform:translate(-50%,22px);width:150px;text-align:center;font-size:9px;letter-spacing:.14em;text-shadow:0 2px 8px #000;opacity:0}#targetInfo.visible{opacity:1}#enemyFill{display:block;width:100%;height:100%;background:#e77c67}#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321b8;color:#e2eaf5;font-size:10px;letter-spacing:.16em;white-space:nowrap;backdrop-filter:blur(8px)}
 @media(min-width:700px){#joystick{width:136px;height:136px;left:30px;bottom:30px}#stick{left:43px;top:43px}}
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand"><b>LUNAR</b>EXPLORATION ZONE · 01</div><div id="help">WASD / ARROWS TO MOVE<br>LEFT STICK MOVE · DRAG RIGHT SIDE TO LOOK</div><div id="joystick"><div id="stick"></div></div><div id="message">FIRST-PERSON EXPLORATION</div></div>
+<div id="hud"><div id="brand"><b>ORPHEUS-7</b>FRONTIER · SECTOR 01</div><div id="help">WASD / ARROWS TO MOVE<br>LEFT STICK MOVE · DRAG TO LOOK</div><div id="stats"><span>VITALS</span><div id="healthTrack"><i id="healthFill"></i></div><b id="healthText">100 / 100</b><small id="credits">CREDITS · 0</small></div><div id="crosshair"><i></i><i></i></div><div id="targetInfo"><b id="targetName">HOSTILE LIFEFORM</b><div id="enemyTrack"><i id="enemyFill"></i></div><small id="targetStatus">SCANNING</small></div><div id="joystick"><div id="stick"></div></div><div id="message">AIM AT HOSTILES TO FIRE AUTOMATICALLY</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080d18);
-scene.fog=new THREE.FogExp2(0x111a2a,.009);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,260);
+scene.background=new THREE.Color(0x101923);
+scene.fog=new THREE.FogExp2(0x28313a,.008);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
@@ -46,7 +46,7 @@ function terrainHeight(x,z){
 }
 const groundMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
 const groundGeo=new THREE.PlaneGeometry(220,220,300,300),p=groundGeo.attributes.position,colors=[];
-const low=new THREE.Color(0x555b67),high=new THREE.Color(0xaaa5a0),col=new THREE.Color();
+const low=new THREE.Color(0x494f4d),high=new THREE.Color(0xa59a7e),col=new THREE.Color();
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=-p.getY(i),h=terrainHeight(x,z);p.setZ(i,h);const shade=THREE.MathUtils.clamp(.58+(h+1.5)*.16+Math.sin(x*.8+z*.4)*.025,.25,.92);col.copy(low).lerp(high,shade);colors.push(col.r,col.g,col.b);}
 groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));groundGeo.computeVertexNormals();
 const ground=new THREE.Mesh(groundGeo,groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
@@ -67,12 +67,12 @@ for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=83+(i%5)*4,h=8+(i%7)*2.5;const m=
 // Crater bowls and rims are sculpted directly into the terrain mesh above.
 
 // Instanced stones keep the richer ground affordable on phones.
-const stoneMats=[mat(0x85838a),mat(0x666b75),mat(0xaaa3a0),mat(0x575e68)];
+const stoneMats=[mat(0x77766c),mat(0x626b68),mat(0x9a907b),mat(0x505b59)];
 const stoneGeo=new THREE.DodecahedronGeometry(1,0);
 for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],150);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<600;i++){if(i%4!==k)continue;const a=i*2.137,r=5+(i%29)*2.2;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)-.08,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
 
 // Larger fractured boulders with small companion stones.
-const boulderMats=[mat(0x777982),mat(0x5e626c),mat(0x929097)];
+const boulderMats=[mat(0x77796f),mat(0x5e6863),mat(0x928a78)];
 for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
 for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
 
@@ -80,7 +80,7 @@ for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.
 const player=new THREE.Object3D();
 scene.add(player);
 
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
+// A hostile native creature patrols the ridge ahead of the landing point.\nconst enemy=new THREE.Group();scene.add(enemy);\nconst alienSkin=mat(0x718b70,.9),alienDark=mat(0x35483f,.95),alienEye=new THREE.MeshStandardMaterial({color:0xf2b66f,emissive:0x9a3c16,emissiveIntensity:1.8,roughness:.25});\nconst enemyParts=[];\nfunction alienPart(geo,material,pos,scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;enemy.add(m);enemyParts.push(m);return m;}\nalienPart(new THREE.SphereGeometry(.62,18,14),alienSkin,[0,1.12,0],[.82,1.05,.68]);\nalienPart(new THREE.SphereGeometry(.43,18,14),alienSkin,[0,1.95,-.06],[1,.9,.9]);\nalienPart(new THREE.SphereGeometry(.19,12,10),alienDark,[0,1.64,-.48],[1,.55,.55]);\nalienPart(new THREE.CapsuleGeometry(.16,.8,4,8),alienDark,[-.42,.48,0],[1,1,1]);\nalienPart(new THREE.CapsuleGeometry(.16,.8,4,8),alienDark,[.42,.48,0],[1,1,1]);\nalienPart(new THREE.SphereGeometry(.105,12,8),alienEye,[-.2,2.02,-.43],[1,1,.6]);\nalienPart(new THREE.SphereGeometry(.105,12,8),alienEye,[.2,2.02,-.43],[1,1,.6]);\nenemy.position.set(0,terrainHeight(0,-14)-.18,-14);\nlet enemyHealth=80,enemyAlive=true,playerHealth=100,credits=0,loot=null,fireCooldown=0,enemyAttackCooldown=0;\nconst raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);\nconst targetInfo=document.getElementById("targetInfo"),enemyFill=document.getElementById("enemyFill"),targetStatus=document.getElementById("targetStatus"),healthFill=document.getElementById("healthFill"),healthText=document.getElementById("healthText"),creditsText=document.getElementById("credits");\nconst joy=document.getElementById('joystick'),stick=document.getElementById('stick');
 let joyX=0,joyY=0,active=false,pointerId=null,yaw=0,pitch=-.08;
 function updateJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=(r.width-48)/2,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max;}joyX=dx/max;joyY=dy/max;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
 function releaseJoy(){active=false;pointerId=null;joyX=0;joyY=0;stick.style.transform='translate(0px,0px)';}
@@ -94,7 +94,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);fireCooldown-=dt;enemyAttackCooldown-=dt;
 let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
 forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
 move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
@@ -102,7 +102,7 @@ if(input>.08){if(input>1)move.normalize();player.position.addScaledVector(move,5
 player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
 camera.position.set(player.position.x,player.position.y+1.68,player.position.z);
 const cp=Math.cos(pitch);cameraTarget.set(camera.position.x-Math.sin(yaw)*cp,camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*cp);camera.lookAt(cameraTarget);
-stars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
+// Enemy pursues the player and attacks at close range.\nif(enemyAlive){const dx=player.position.x-enemy.position.x,dz=player.position.z-enemy.position.z,dist=Math.hypot(dx,dz);if(dist<22&&dist>2.1){enemy.position.x+=dx/dist*1.15*dt;enemy.position.z+=dz/dist*1.15*dt;}enemy.position.y=terrainHeight(enemy.position.x,enemy.position.z)-.18;enemy.rotation.y=Math.atan2(dx,dz);if(dist<2.5&&enemyAttackCooldown<=0){playerHealth=Math.max(0,playerHealth-8);enemyAttackCooldown=1.1;healthFill.style.width=playerHealth+"%";healthText.textContent=playerHealth+" / 100";}}\n// Fire automatically only while a living hostile is directly under the crosshair.\nraycaster.setFromCamera(centerAim,camera);const hits=enemyAlive?raycaster.intersectObjects(enemyParts,false):[];const aimed=hits.length>0&&hits[0].distance<32;targetInfo.classList.toggle("visible",aimed);if(aimed){targetStatus.textContent="TARGET ACQUIRED · AUTO FIRE";if(fireCooldown<=0){enemyHealth=Math.max(0,enemyHealth-16);fireCooldown=.24;enemyFill.style.width=(enemyHealth/80*100)+"%";if(enemyHealth<=0){enemyAlive=false;enemy.visible=false;targetInfo.classList.remove("visible");targetStatus.textContent="HOSTILE ELIMINATED";const lootMat=new THREE.MeshStandardMaterial({color:0x68e2c1,emissive:0x176d5a,emissiveIntensity:1.2,metalness:.35,roughness:.25});loot=new THREE.Mesh(new THREE.IcosahedronGeometry(.32,1),lootMat);loot.position.set(enemy.position.x,enemy.position.y+.55,enemy.position.z);loot.castShadow=true;scene.add(loot);document.getElementById("message").textContent="HOSTILE ELIMINATED · COLLECT THE DATA CORE";}}}else if(!enemyAlive){targetStatus.textContent="AREA CLEAR";}else{targetStatus.textContent="SCANNING";}\nif(loot){loot.rotation.y+=dt*1.8;loot.position.y=enemy.position.y+.55+Math.sin(performance.now()*.003)*.12;const d=player.position.distanceTo(loot.position);if(d<1.8){scene.remove(loot);loot=null;credits+=25;creditsText.textContent="CREDITS · "+credits;document.getElementById("message").textContent="DATA CORE COLLECTED · +25 CREDITS";}}\nstars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
 </script>
