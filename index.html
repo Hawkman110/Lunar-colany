@@ -76,6 +76,69 @@ const boulderMats=[mat(0x77796f),mat(0x5e6863),mat(0x928a78)];
 for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
 for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
 
+
+// Alien biome pass: luminous crystal gardens, fan plants, and mineral vents.
+const crystalMat=new THREE.MeshStandardMaterial({color:0x57d9d0,emissive:0x146e75,emissiveIntensity:1.15,metalness:.28,roughness:.22});
+const crystalCoreMat=new THREE.MeshStandardMaterial({color:0xc4f1d7,emissive:0x4b987d,emissiveIntensity:.8,roughness:.3});
+const floraMats=[mat(0x9b5b82,.9),mat(0x557f75,.9),mat(0xb17b55,.85)];
+const plantGlow=new THREE.MeshStandardMaterial({color:0xe1a4d1,emissive:0x7a286a,emissiveIntensity:1.1,roughness:.3});
+const crystalGeo=new THREE.ConeGeometry(1,1,5,1);
+const shardGeo=new THREE.OctahedronGeometry(1,0);
+const stemGeo=new THREE.CylinderGeometry(.045,.11,1,5);
+const leafGeo=new THREE.SphereGeometry(1,7,5);
+for(let i=0;i<58;i++){
+ const a=i*2.399,r=9+(i%11)*4.25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x+5,z+8)<7)continue;
+ const cluster=new THREE.Group();scene.add(cluster);cluster.position.set(x,terrainHeight(x,z)-.16,z);
+ for(let j=0;j<3+(i%3);j++){
+  const angle=j*2.094+i*.31,h=.85+(i+j)%4*.42,rad=.22+(j%2)*.12;
+  const crystal=new THREE.Mesh(crystalGeo,j%3===0?crystalCoreMat:crystalMat);
+  crystal.position.set(Math.cos(angle)*rad,h*.42,Math.sin(angle)*rad);
+  crystal.scale.set(.24+(j%2)*.13,h,.24+(j%3)*.08);crystal.rotation.z=(j-1)*.12;crystal.rotation.y=angle;
+  crystal.castShadow=true;cluster.add(crystal);
+  const shard=new THREE.Mesh(shardGeo,crystalMat);shard.position.set(Math.cos(angle)*rad*1.5,.18,Math.sin(angle)*rad*1.5);shard.scale.setScalar(.13+(j%2)*.07);cluster.add(shard);
+ }
+}
+for(let i=0;i<76;i++){
+ const a=i*2.17,r=7+(i%13)*3.65,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x+5,z+8)<6)continue;
+ const plant=new THREE.Group();scene.add(plant);plant.position.set(x,terrainHeight(x,z)-.16,z);plant.rotation.y=a;
+ const stem=new THREE.Mesh(stemGeo,floraMats[i%3]);stem.position.y=.48;stem.scale.set(1,1+(i%3)*.25,1);plant.add(stem);
+ for(let j=0;j<5;j++){
+  const angle=j*Math.PI*2/5,leaf=new THREE.Mesh(leafGeo,j%2?floraMats[(i+1)%3]:plantGlow);
+  leaf.position.set(Math.cos(angle)*(.35+(i%3)*.08),.5+(j%2)*.17,Math.sin(angle)*(.35+(i%3)*.08));
+  leaf.scale.set(.16,.48,.13);leaf.rotation.z=-Math.cos(angle)*.55;leaf.rotation.x=Math.sin(angle)*.45;plant.add(leaf);
+ }
+ const bud=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),plantGlow);bud.position.y=1.1+(i%3)*.12;plant.add(bud);
+}
+const ventMat=new THREE.MeshStandardMaterial({color:0x566c68,metalness:.3,roughness:.8});
+const ventGlow=new THREE.MeshBasicMaterial({color:0xff9b69});
+for(let i=0;i<16;i++){
+ const a=i*2.4,r=18+(i%5)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const vent=new THREE.Group();scene.add(vent);vent.position.set(x,terrainHeight(x,z)-.12,z);
+ const rock=new THREE.Mesh(new THREE.CylinderGeometry(.65,.95,.55,7),ventMat);rock.position.y=.25;rock.rotation.y=a;vent.add(rock);
+ for(let j=0;j<3;j++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,.7,6),ventMat);tube.position.set(Math.cos(j*2.1)*.38,.75,Math.sin(j*2.1)*.38);tube.rotation.z=(j-1)*.28;vent.add(tube);}
+ const light=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),ventGlow);light.position.y=1.13;vent.add(light);
+}
+const wreck=new THREE.Group();scene.add(wreck);wreck.position.set(19,terrainHeight(19,-9)-.1,-9);wreck.rotation.y=-.48;
+const wreckHull=mat(0x59636a,.58,.48),wreckTrim=mat(0xc17b52,.55,.42),wreckGlass=new THREE.MeshStandardMaterial({color:0x4e9a9b,emissive:0x143e43,emissiveIntensity:.5,metalness:.5,roughness:.25});
+prop(wreck,new THREE.BoxGeometry(7.5,1.15,2.8),wreckHull,[0,.9,0],[1,1,1]);
+prop(wreck,new THREE.BoxGeometry(2.3,1.35,2.4),wreckGlass,[-1.3,1.8,-.05],[1,1,1]);
+prop(wreck,new THREE.ConeGeometry(1.4,2.1,6),wreckHull,[3.8,.9,0],[1,1,1]).rotation.z=-Math.PI/2;
+for(let side of [-1,1]){
+ const wing=prop(wreck,new THREE.BoxGeometry(4.2,.18,1.35),wreckTrim,[side*.45,.7,side*2.05],[1,1,1]);wing.rotation.z=side*.12;
+ const engine=prop(wreck,new THREE.CylinderGeometry(.38,.5,1.25,8),wreckHull,[side*2.5,.72,side*1.05],[1,1,1]);engine.rotation.x=Math.PI/2;
+ const flame=prop(wreck,new THREE.SphereGeometry(.23,10,8),new THREE.MeshBasicMaterial({color:0x72e5d2}),[side*2.5,.72,side*1.72],[1,1,1]);
+}
+for(let i=0;i<5;i++){const spar=prop(wreck,new THREE.BoxGeometry(.16,1.4,.16),wreckTrim,[-3.2+i*.5,1.3,1.1],[1,1,1]);spar.rotation.z=(i-2)*.35;}
+const wreckBeacon=prop(wreck,new THREE.SphereGeometry(.22,12,8),new THREE.MeshBasicMaterial({color:0xff986a}),[0,2.7,0],[1,1,1]);
+const ringPlanet=new THREE.Group();ringPlanet.position.set(72,37,-105);ringPlanet.rotation.set(.48,.2,-.25);scene.add(ringPlanet);
+const ringWorld=new THREE.Mesh(new THREE.SphereGeometry(5.4,32,24),new THREE.MeshStandardMaterial({color:0x9d756d,roughness:1,emissive:0x38201e,emissiveIntensity:.35}));ringPlanet.add(ringWorld);
+const ring=new THREE.Mesh(new THREE.RingGeometry(7,11,64),new THREE.MeshBasicMaterial({color:0xc99b77,side:THREE.DoubleSide,transparent:true,opacity:.48}));ring.rotation.x=-.22;ringPlanet.add(ring);
+const motePositions=[];for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=10+Math.random()*70;motePositions.push(Math.cos(a)*r,.3+Math.random()*8,Math.sin(a)*r);}
+const motesGeo=new THREE.BufferGeometry();motesGeo.setAttribute('position',new THREE.Float32BufferAttribute(motePositions,3));
+const motes=new THREE.Points(motesGeo,new THREE.PointsMaterial({color:0x9cebdc,size:.09,transparent:true,opacity:.52,sizeAttenuation:true}));scene.add(motes);
+
 // Invisible first-person movement anchor. No player mesh is rendered.
 const player=new THREE.Object3D();
 scene.add(player);
@@ -208,7 +271,7 @@ for(let i=lootItems.length-1;i>=0;i--){
   else{credits+=25;creditsText.textContent="CREDITS · "+credits;message.textContent="DATA CORE COLLECTED · +25 CREDITS";}
  }
 }
-stars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
+stars.rotation.y+=dt*.0015;ringPlanet.rotation.y+=dt*.012;motes.rotation.y+=dt*.008;renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
 </script>
