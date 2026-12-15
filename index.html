@@ -1,359 +1,150 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
-<title>ORPHEUS-7 — Frontier</title>
+<meta name="theme-color" content="#111713">
+<title>AFTERFALL — A Survival Story</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#f4f5f7;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#gameCanvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;z-index:0}#hud{z-index:2}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none}#brand{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:10px;letter-spacing:.22em;color:#c7d1df;text-shadow:0 2px 12px #000}#brand b{display:block;font-size:21px;letter-spacing:.3em;color:white}#help{position:absolute;right:20px;top:max(22px,env(safe-area-inset-top));font-size:10px;letter-spacing:.12em;line-height:1.8;text-align:right;color:#d5dfed;text-shadow:0 2px 12px #000}
-#quest{position:absolute;right:18px;top:max(18px,env(safe-area-inset-top));width:min(220px,46vw);padding:11px 13px;background:#101923c9;border:1px solid #dce8ff38;border-radius:6px;font-size:10px;letter-spacing:.1em;text-shadow:0 2px 8px #000}#quest strong{display:block;color:#e8c98f;font-size:9px;letter-spacing:.2em;margin-bottom:6px}#questText{font-size:11px;line-height:1.45;letter-spacing:.03em;color:#e6edf5}#interact{display:none;position:absolute;right:20px;bottom:calc(34px + env(safe-area-inset-bottom));pointer-events:auto;border:1px solid #e7d2a080;background:#1b2733e8;color:#f6e4bb;padding:13px 17px;border-radius:6px;font-weight:700;font-size:10px;letter-spacing:.15em;touch-action:manipulation}#interact.visible{display:block}#joystick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid #d9e7ff66;background:#b7d2f018;box-shadow:inset 0 0 32px #cce0ff18;pointer-events:auto;touch-action:none}#stick{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#eaf2ff88;border:1px solid #fff;box-shadow:0 4px 20px #000b}
-#stats{position:absolute;left:20px;top:max(18px,env(safe-area-inset-top));width:170px;padding:10px 12px;background:#101923d9;border:1px solid #dce8ff55;border-radius:5px;font-size:10px;letter-spacing:.12em;text-shadow:0 2px 8px #000;pointer-events:auto;cursor:pointer;touch-action:manipulation;text-align:left;color:#fff}#stats:after{content:'TAP TO OPEN';display:block;margin-top:7px;font-size:8px;letter-spacing:.16em;color:#9cebdc}#menuShade{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#030811d9;pointer-events:auto;backdrop-filter:blur(8px)}#menuShade.visible{display:flex}#fieldMenu{width:min(560px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#182633,#0b121d);border:1px solid #9cebdc66;border-radius:10px;box-shadow:0 20px 80px #000b;padding:18px}#menuHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}#menuHead strong{font-size:12px;letter-spacing:.2em;color:#9cebdc}#menuClose,#menuTabs button{pointer-events:auto;background:#15222e;border:1px solid #dce8ff45;color:#e5edf3;padding:9px 12px;border-radius:5px;font-size:9px;letter-spacing:.12em}#menuTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}#menuTabs button.active{background:#28504e;border-color:#9cebdc}#menuContent{min-height:210px;color:#e5edf3;font-size:12px;line-height:1.6}#menuContent h3{margin:0 0 10px;color:#f2d8a5;font-size:11px;letter-spacing:.15em}#menuContent .entry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18}#menuContent .muted{color:#9eafbd}#menuContent .pill{color:#9cebdc;font-size:10px}#menuContent .itemAction{pointer-events:auto;flex-shrink:0;background:#1d3438;border:1px solid #8bdacb88;color:#c8f5e9;padding:9px 11px;border-radius:4px;font-size:9px;letter-spacing:.1em}#menuContent .itemEntry{align-items:center}#menuContent small{font-size:10px}#menuFoot{margin-top:12px;color:#8295a5;font-size:9px;letter-spacing:.1em;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#saveActions{display:flex;gap:6px}#saveActions button{pointer-events:auto;background:#1d3438;border:1px solid #8bdacb88;color:#c8f5e9;padding:8px 10px;border-radius:4px;font-size:8px;letter-spacing:.1em}#stats span{color:#b9c8d8}#healthTrack,#enemyTrack{height:6px;margin:7px 0;background:#ffffff30;border-radius:8px;overflow:hidden}#healthFill{display:block;width:100%;height:100%;background:#8bd6a2}#healthText{font-size:11px}#credits{display:block;margin-top:7px;color:#e6c98b}#xpTrack{height:3px;margin-top:7px;background:#ffffff30;border-radius:8px;overflow:hidden}#xpFill{display:block;width:0;height:100%;background:#9cebdc}#levelText{display:block;margin-top:4px;color:#a9c6d0;font-size:8px;letter-spacing:.1em}#crosshair{position:fixed;left:50vw;top:50dvh;width:28px;height:28px;transform:translate(-50%,-50%);opacity:1;z-index:5;pointer-events:none}#crosshair i{position:absolute;display:block;background:#f4f4e8;box-shadow:0 0 3px #000,0 0 7px #9cebdc;width:2px;height:7px;left:13px}#crosshair i:first-child{top:0}#crosshair i:last-child{bottom:0}#crosshair:before,#crosshair:after{content:'';position:absolute;background:#f4f4e8;box-shadow:0 0 3px #000,0 0 7px #9cebdc}#crosshair:before{width:7px;height:2px;left:0;top:13px}#crosshair:after{width:7px;height:2px;right:0;top:13px}#aimDot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;left:12.5px;top:12.5px;box-shadow:0 0 5px #9cebdc}#targetInfo{position:absolute;top:50%;left:50%;transform:translate(-50%,22px);width:150px;text-align:center;font-size:9px;letter-spacing:.14em;text-shadow:0 2px 8px #000;opacity:0}#targetInfo.visible{opacity:1}#enemyFill{display:block;width:100%;height:100%;background:#e77c67}#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321d9;color:#e2eaf5;font-size:10px;letter-spacing:.12em;white-space:nowrap;backdrop-filter:blur(8px);max-width:82vw;overflow:hidden;text-overflow:ellipsis}#discoveries{position:absolute;left:50%;top:calc(22% + env(safe-area-inset-top));transform:translateX(-50%);padding:12px 18px;background:#10232be8;border:1px solid #83e4d477;border-radius:5px;text-align:center;opacity:0;transition:opacity .35s;letter-spacing:.14em;font-size:10px;text-shadow:0 2px 8px #000}#discoveries.visible{opacity:1}#discoveries b{display:block;color:#9cebdc;font-size:13px;margin-top:4px}#worldStatus{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));font-size:9px;letter-spacing:.12em;color:#c7d5df;text-shadow:0 2px 8px #000;text-align:right}#damageVignette{position:absolute;inset:0;opacity:0;transition:opacity .15s;background:radial-gradient(ellipse at center,transparent 38%,#b83f3870 100%)}
-@media(min-width:700px){#joystick{width:136px;height:136px;left:30px;bottom:30px}#stick{left:43px;top:43px}}
+:root{color-scheme:dark;--ink:#e8e6d8;--muted:#a6a798;--panel:rgba(17,23,19,.92);--line:rgba(221,218,194,.17);--rust:#c17a52;--moss:#87956a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151b17;color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}canvas{display:block}#world{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none}.panel{background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px #0005;backdrop-filter:blur(9px)}
+#identity{position:absolute;top:max(15px,env(safe-area-inset-top));left:16px;padding:10px 13px;min-width:164px;border-left:3px solid var(--rust)}#identity small{display:block;color:var(--muted);font-size:9px;letter-spacing:.22em}#identity strong{display:block;font-family:Georgia,serif;font-size:19px;font-weight:500;letter-spacing:.12em;margin-top:1px}
+#status{position:absolute;top:max(15px,env(safe-area-inset-top));right:16px;width:164px;padding:10px 12px} .stat{display:grid;grid-template-columns:47px 1fr 27px;gap:6px;align-items:center;font-size:10px;color:var(--muted);margin:4px 0}.track{height:5px;background:#ffffff18;overflow:hidden}.fill{height:100%;width:100%;transition:width .2s}.health{background:#b65f50}.hunger{background:#c39a58}.stamina{background:#8b9d75}
+#clock{position:absolute;left:50%;top:max(17px,env(safe-area-inset-top));transform:translateX(-50%);font:12px Georgia,serif;letter-spacing:.12em;color:#e6dfc9;text-shadow:0 2px 8px #000}
+#objective{position:absolute;left:16px;bottom:18px;padding:9px 12px;max-width:235px;font-size:11px;color:#c8c7b8}#objective b{display:block;color:#e9e3d1;font-size:9px;letter-spacing:.18em;margin-bottom:4px}
+#prompt{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);padding:8px 13px;border:1px solid #d5c7a455;background:#171d19dd;color:#e9e1cc;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .12s}#prompt.show{opacity:1}#prompt span{color:#c88b61;font-weight:700;margin-right:7px}
+#controls{position:absolute;right:17px;bottom:18px;display:flex;gap:10px;align-items:end;pointer-events:auto}
+.action{width:68px;height:68px;border-radius:50%;border:1px solid #d7c6a477;background:linear-gradient(145deg,#555b48ed,#222b25f2);color:#f0e9d7;font-size:10px;letter-spacing:.08em;box-shadow:0 5px 18px #0008;touch-action:none}.action:active{transform:scale(.95);background:#806348}.action.secondary{width:48px;height:48px;border-radius:14px;background:#1c2620eF}
+#stick{position:absolute;left:22px;bottom:22px;width:116px;height:116px;border:1px solid #e2dcc044;border-radius:50%;background:#20282166;pointer-events:auto;touch-action:none}#nub{position:absolute;width:46px;height:46px;border-radius:50%;left:34px;top:34px;background:#b5ad9270;border:1px solid #e2dcc077}
+#toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-8px);padding:9px 14px;background:#151d18ed;border:1px solid var(--line);font-size:12px;opacity:0;transition:.2s;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+#inventory{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100vw - 28px));max-height:min(590px,calc(100dvh - 36px));overflow:auto;padding:18px;display:none;pointer-events:auto}#inventory.open{display:block}#inventory h2{font:25px Georgia,serif;font-weight:400;margin:0 0 4px}#inventory .sub{font-size:10px;letter-spacing:.15em;color:var(--muted);margin-bottom:16px}.items{display:grid;grid-template-columns:1fr 1fr;gap:7px}.item{padding:10px;background:#ffffff09;border:1px solid var(--line);font-size:12px}.item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.actions{display:flex;gap:8px;margin-top:15px}.ui-btn{flex:1;padding:11px 8px;border:1px solid #b9a17b66;background:#303b30;color:#e9e3d1;font:11px inherit;letter-spacing:.08em}.ui-btn:active{background:#6c5941}#closeInv{position:absolute;right:15px;top:14px;background:none;border:0;color:#d9d4c4;font-size:22px}
+#mobileHint{display:none;position:absolute;left:50%;top:56px;transform:translateX(-50%);font-size:9px;color:#d1c9b4aa;letter-spacing:.12em}
+@media(pointer:coarse){#mobileHint{display:block}}
+@media(max-width:560px){#identity{min-width:130px;padding:8px 10px}#identity strong{font-size:16px}#status{width:140px;padding:8px 9px}.stat{grid-template-columns:42px 1fr 23px;font-size:9px}#objective{max-width:165px;font-size:10px;bottom:14px;left:12px}#stick{width:104px;height:104px;left:15px;bottom:15px}#nub{left:29px;top:29px}#controls{right:13px;bottom:15px}.action{width:62px;height:62px}}
 </style>
 </head>
 <body>
-<div id="hud"><button id="stats" type="button" aria-label="Open field menu"><span>VITALS</span><div id="healthTrack"><i id="healthFill"></i></div><b id="healthText">100 / 100</b><small id="credits">CREDITS · 0</small><div id="xpTrack"><i id="xpFill"></i></div><small id="levelText">LEVEL 1 · 0 / 100 XP</small></button><div id="menuShade"><section id="fieldMenu"><header id="menuHead"><strong>ORPHEUS FIELD SYSTEM</strong><button id="menuClose" type="button">CLOSE ✕</button></header><nav id="menuTabs"><button data-tab="weapons" class="active">WEAPONS</button><button data-tab="gear">GEAR</button><button data-tab="misc">MISC</button></nav><div id="menuContent"></div><div id="menuFoot"><span id="saveStatus">LOCAL AUTOSAVE · ENABLED</span><span id="saveActions"><button id="saveNow" type="button">SAVE NOW</button><button id="loadSave" type="button">LOAD SAVE</button></span></div></section></div><div id="quest"><strong>ACTIVE CONTRACT</strong><div id="questText">Find Mara Venn at the field outpost.</div></div><button id="interact" type="button">TALK</button><div id="crosshair"><i></i><i></i><b id="aimDot"></b></div><div id="targetInfo"><b id="targetName">HOSTILE LIFEFORM</b><div id="enemyTrack"><i id="enemyFill"></i></div><small id="targetStatus">SCANNING</small></div><div id="joystick"><div id="stick"></div></div><div id="discoveries">LOCATION DISCOVERED<b id="discoveryName">THE FRONTIER</b></div><div id="worldStatus">SECTOR 01 · ORPHEUS LOWLANDS</div><div id="damageVignette"></div><div id="message">AIM AT HOSTILES TO FIRE AUTOMATICALLY</div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101923);
-scene.fog=new THREE.FogExp2(0x28313a,.008);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,260);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.domElement.id='gameCanvas';
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xa9c8f5,0x37313a,1.25));
-const sun=new THREE.DirectionalLight(0xffd9a4,3.3);sun.position.set(-42,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00025;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x789bd0,.65);fill.position.set(25,18,-30);scene.add(fill);
-
-const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-// Real terrain deformation: craters are sculpted into the ground mesh, not painted on.
-const craterFields=[];
-for(let i=0;i<31;i++){
- const a=i*2.399,ring=14+(i%6)*17.5;
- craterFields.push({x:Math.cos(a)*ring+(i%3-1)*2.4,z:Math.sin(a)*ring+((i%4)-1.5)*2.1,r:2.2+(i%5)*.72,depth:1.05+(i%4)*.34,rim:.34+(i%3)*.11});
+<canvas id="world"></canvas>
+<div id="hud">
+ <div id="identity" class="panel"><small>FIELD NOTES / DAY 01</small><strong>AFTERFALL</strong></div>
+ <div id="clock">DAY 01 · 08:00</div>
+ <div id="status" class="panel">
+  <div class="stat"><span>HEALTH</span><div class="track"><div id="healthFill" class="fill health"></div></div><b id="healthNum">100</b></div>
+  <div class="stat"><span>HUNGER</span><div class="track"><div id="hungerFill" class="fill hunger"></div></div><b id="hungerNum">100</b></div>
+  <div class="stat"><span>STAMINA</span><div class="track"><div id="staminaFill" class="fill stamina"></div></div><b id="staminaNum">100</b></div>
+ </div>
+ <div id="mobileHint">LEFT STICK TO MOVE · ACTION TO INTERACT</div>
+ <div id="objective" class="panel"><b>FIRST PRIORITIES</b>Gather supplies. Find somewhere safe before nightfall.</div>
+ <div id="prompt"><span>E</span><b id="promptText">Gather</b></div>
+ <div id="toast"></div>
+ <div id="stick"><div id="nub"></div></div>
+ <div id="controls"><button id="bagBtn" class="action secondary">BAG</button><button id="eatBtn" class="action secondary">EAT</button><button id="actBtn" class="action">INTERACT</button></div>
+</div>
+<div id="inventory" class="panel">
+ <button id="closeInv">×</button><h2>Pack</h2><div class="sub">WHAT YOU CARRY</div><div id="itemGrid" class="items"></div>
+ <div class="actions"><button id="campBtn" class="ui-btn">CRAFT CAMPFIRE · 5 WOOD / 3 STONE</button></div>
+ <div class="actions"><button id="saveBtn" class="ui-btn">SAVE GAME</button><button id="resetBtn" class="ui-btn">NEW RUN</button></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const TILE=64, WORLD=2600, seed=73191;
+function rand(n){let x=Math.sin(n*127.1+seed*311.7)*43758.5453;return x-Math.floor(x)}
+const player={x:WORLD/2,y:WORLD/2,r:12,speed:158,health:100,hunger:100,stamina:100};
+const inventory={wood:0,stone:0,berries:0,scrap:0,food:0};
+const labels={wood:'Weathered timber',stone:'Rubble stone',berries:'Wild berries',scrap:'Salvaged metal',food:'Canned food'};
+const objects=[];
+const types=['tree','tree','tree','rock','berry','scrap','stump','wreck'];
+for(let i=0;i<210;i++){
+ let a=rand(i+3)*Math.PI*2,rad=110+rand(i+700)*1120;
+ let x=WORLD/2+Math.cos(a)*rad,y=WORLD/2+Math.sin(a)*rad;
+ if(x<70||y<70||x>WORLD-70||y>WORLD-70)continue;
+ const type=types[Math.floor(rand(i+1200)*types.length)];
+ objects.push({id:i,type,x,y,r:type==='tree'?19:type==='rock'?17:15,amount:type==='tree'?3:type==='rock'?2:type==='berry'?3:type==='scrap'?2:1,dead:false,phase:rand(i+90)*6});
 }
-function smooth(a,b,v){const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
-function terrainHeight(x,z){
- let h=Math.sin(x*.075)*Math.cos(z*.09)*1.05+Math.sin((x+z)*.19)*.34+Math.sin(x*.31+z*.17)*.12+Math.sin(x*.047-z*.061)*1.25+Math.sin(x*.018+z*.024)*2.4+Math.sin(x*.011-z*.016)*1.6;h+=Math.pow(Math.max(0,Math.sin(x*.027+z*.019)*Math.cos(z*.021-x*.013)),2)*5.2;
- for(const c of craterFields){const q=Math.hypot(x-c.x,z-c.z)/c.r;if(q<1.55){h+=(q<1?-c.depth*(1-smooth(0,1,q))*Math.pow(1-q,.55):0)+c.rim*Math.exp(-Math.pow((q-1.02)/.19,2))+.13*Math.exp(-Math.pow((q-1.42)/.28,2));}}
- return h;
+for(let i=0;i<34;i++){let x=rand(i+2500)*WORLD,y=rand(i+2700)*WORLD;objects.push({id:500+i,type:'debris',x,y,r:12,amount:1,dead:false})}
+let fires=[];
+const decorations=[];
+for(let i=0;i<800;i++){decorations.push({x:rand(i+5000)*WORLD,y:rand(i+6000)*WORLD,s:1+rand(i+7000)*3,rot:rand(i+8000)*6.28,type:rand(i+9000)})}
+let cam={x:player.x,y:player.y},time=8*60,day=1,last=performance.now(),toastTimer=0,inventoryOpen=false,near=null;
+const keys={};let moveX=0,moveY=0,stickPointer=null;
+function say(t){$('toast').textContent=t;$('toast').classList.add('show');toastTimer=2.1}
+function save(){const data={player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),fires};try{localStorage.setItem('afterfall-save',JSON.stringify(data));say('Progress saved.')}catch(e){say('Could not save on this device.')}}
+function load(){try{const d=JSON.parse(localStorage.getItem('afterfall-save'));if(!d)return;Object.assign(player,d.player||{});Object.assign(inventory,d.inventory||{});time=d.time??time;day=d.day??day;fires=d.fires||[];if(d.objects)for(const v of d.objects){const o=objects.find(o=>o.id===v[0]);if(o){o.amount=v[1];o.dead=v[2]}}}catch(e){}}
+load();
+function newRun(){if(!confirm('Start a new run? Your current local save will be replaced.'))return;localStorage.removeItem('afterfall-save');location.reload()}
+function screen(o){return{x:o.x-cam.x+W/2,y:o.y-cam.y+H/2}}
+function closest(){let best=null,bd=75;for(const o of objects){if(o.dead||o.amount<=0)continue;const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;best=o}}return best}
+function objectName(o){return ({tree:'Fallen tree',rock:'Rubble pile',berry:'Berry bush',scrap:'Scrap heap',stump:'Old stump',wreck:'Wreckage',debris:'Loose debris'})[o.type]||'Supplies'}
+function actionName(o){return ({tree:'Collect timber',rock:'Gather stone',berry:'Pick berries',scrap:'Salvage metal',stump:'Search stump',wreck:'Search wreckage',debris:'Search debris'})[o.type]||'Search'}
+function interact(){if(inventoryOpen)return;if(!near){say('Nothing close enough to interact with.');return}
+ const rewards={tree:['wood',1],rock:['stone',1],berry:['berries',1],scrap:['scrap',1],stump:['wood',1],wreck:['scrap',1],debris:['scrap',1]};
+ const [item,n]=rewards[near.type]||['scrap',1];inventory[item]+=n;near.amount--;if(near.amount<=0)near.dead=true;
+ say('+'+n+' '+item+'.');updateUI();if(Math.random()<.14)save();
 }
-const groundMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
-const groundGeo=new THREE.PlaneGeometry(420,420,420,420),p=groundGeo.attributes.position,colors=[];
-const low=new THREE.Color(0x494f4d),high=new THREE.Color(0xa59a7e),col=new THREE.Color();
-for(let i=0;i<p.count;i++){const x=p.getX(i),z=-p.getY(i),h=terrainHeight(x,z);p.setZ(i,h);const shade=THREE.MathUtils.clamp(.58+(h+1.5)*.16+Math.sin(x*.8+z*.4)*.025,.25,.92);col.copy(low).lerp(high,shade);colors.push(col.r,col.g,col.b);}
-groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));groundGeo.computeVertexNormals();
-const ground=new THREE.Mesh(groundGeo,groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
-
-// Star field and distant Earth.
-const starPositions=[];for(let i=0;i<1500;i++){const a=Math.random()*Math.PI*2;const y=.12+Math.random()*.88;const r=250+Math.random()*90;starPositions.push(Math.cos(a)*r,y*r,Math.sin(a)*r);}
-const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
-const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdce8ff,size:.48,sizeAttenuation:true,transparent:true,opacity:.82}));scene.add(stars);
-const earth=new THREE.Group();earth.position.set(-68,52,-115);scene.add(earth);
-const earthMesh=new THREE.Mesh(new THREE.SphereGeometry(9,48,32),new THREE.MeshStandardMaterial({color:0x326da8,roughness:1,emissive:0x102b48,emissiveIntensity:.4}));earth.add(earthMesh);
-const earthCloud=new THREE.Mesh(new THREE.SphereGeometry(9.12,40,28),new THREE.MeshBasicMaterial({color:0xa9d9ef,transparent:true,opacity:.12,wireframe:true}));earth.add(earthCloud);
-const glow=new THREE.Mesh(new THREE.SphereGeometry(9.7,32,24),new THREE.MeshBasicMaterial({color:0x5e9dd0,transparent:true,opacity:.10,side:THREE.BackSide}));earth.add(glow);
-
-// Rocky horizon silhouettes.
-const ridgeMats=[mat(0x454b58),mat(0x555965),mat(0x62636a)];
-for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=205+(i%5)*6,h=7+(i%7)*2.1;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,2),ridgeMats[i%3]);m.position.set(Math.cos(a)*r,h*.28,Math.sin(a)*r);m.scale.set(8+(i%4)*3,h,7+(i%3)*3);m.rotation.set(i*.17,i*.63,i*.11);m.receiveShadow=true;scene.add(m);}
-
-// Crater bowls and rims are sculpted directly into the terrain mesh above.
-
-// Instanced stones keep the richer ground affordable on phones.
-const stoneMats=[mat(0x77766c),mat(0x626b68),mat(0x9a907b),mat(0x505b59)];
-const stoneGeo=new THREE.DodecahedronGeometry(1,0);
-for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],450);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<1800;i++){if(i%4!==k)continue;const a=i*2.399963,r=12+Math.sqrt(i/1800)*174;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)-.08,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
-
-// Larger fractured boulders with small companion stones.
-const boulderMats=[mat(0x77796f),mat(0x5e6863),mat(0x928a78)];
-for(let i=0;i<78;i++){const a=i*2.399963,r=18+Math.sqrt(i/78)*170,s=.62+(i%5)*.2;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
-for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
-
-
-// Alien biome pass: luminous crystal gardens, fan plants, and mineral vents.
-const crystalMat=new THREE.MeshStandardMaterial({color:0x57d9d0,emissive:0x146e75,emissiveIntensity:1.15,metalness:.28,roughness:.22});
-const crystalCoreMat=new THREE.MeshStandardMaterial({color:0xc4f1d7,emissive:0x4b987d,emissiveIntensity:.8,roughness:.3});
-const floraMats=[mat(0x9b5b82,.9),mat(0x557f75,.9),mat(0xb17b55,.85)];
-const plantGlow=new THREE.MeshStandardMaterial({color:0xe1a4d1,emissive:0x7a286a,emissiveIntensity:1.1,roughness:.3});
-const crystalGeo=new THREE.ConeGeometry(1,1,5,1);
-const shardGeo=new THREE.OctahedronGeometry(1,0);
-const stemGeo=new THREE.CylinderGeometry(.045,.11,1,5);
-const leafGeo=new THREE.SphereGeometry(1,7,5);
-for(let i=0;i<160;i++){
- const a=i*2.399963,r=12+Math.sqrt(i/160)*172,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+5,z+8)<7)continue;
- const cluster=new THREE.Group();scene.add(cluster);cluster.position.set(x,terrainHeight(x,z)-.16,z);
- for(let j=0;j<3+(i%3);j++){
-  const angle=j*2.094+i*.31,h=.85+(i+j)%4*.42,rad=.22+(j%2)*.12;
-  const crystal=new THREE.Mesh(crystalGeo,j%3===0?crystalCoreMat:crystalMat);
-  crystal.position.set(Math.cos(angle)*rad,h*.42,Math.sin(angle)*rad);
-  crystal.scale.set(.24+(j%2)*.13,h,.24+(j%3)*.08);crystal.rotation.z=(j-1)*.12;crystal.rotation.y=angle;
-  crystal.castShadow=true;cluster.add(crystal);
-  const shard=new THREE.Mesh(shardGeo,crystalMat);shard.position.set(Math.cos(angle)*rad*1.5,.18,Math.sin(angle)*rad*1.5);shard.scale.setScalar(.13+(j%2)*.07);cluster.add(shard);
+function eat(){if(inventory.berries>0){inventory.berries--;player.hunger=Math.min(100,player.hunger+17);say('You eat a handful of berries.');}else if(inventory.food>0){inventory.food--;player.hunger=Math.min(100,player.hunger+42);say('Canned food. Not bad.');}else{say('No food in your pack.');}updateUI()}
+function craftFire(){if(inventory.wood<5||inventory.stone<3){say('You need 5 timber and 3 stone.');return}inventory.wood-=5;inventory.stone-=3;fires.push({x:player.x+Math.cos(Math.random()*6.28)*35,y:player.y+Math.sin(Math.random()*6.28)*35});say('Campfire crafted. Night feels a little less close.');updateUI();save()}
+function updateUI(){
+ for(const [k,v] of [['health',player.health],['hunger',player.hunger],['stamina',player.stamina]]){$(k+'Fill').style.width=Math.max(0,v)+'%';$(k+'Num').textContent=Math.ceil(v)}
+ $('clock').textContent='DAY '+String(day).padStart(2,'0')+' · '+String(Math.floor(time/60)%24).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');
+ $('itemGrid').innerHTML=Object.keys(inventory).map(k=>'<div class="item">'+k.toUpperCase()+' <b style="float:right">'+inventory[k]+'</b><small>'+labels[k]+'</small></div>').join('');
+}
+function drawGround(){
+ ctx.fillStyle='#343c30';ctx.fillRect(0,0,W,H);
+ const left=cam.x-W/2,top=cam.y-H/2;
+ const sx=Math.floor(left/TILE),sy=Math.floor(top/TILE),ex=sx+Math.ceil(W/TILE)+1,ey=sy+Math.ceil(H/TILE)+1;
+ for(let gy=sy;gy<=ey;gy++)for(let gx=sx;gx<=ex;gx++){
+  const n=rand(gx*99+gy*197),x=gx*TILE-left,y=gy*TILE-top;
+  ctx.fillStyle=n>.72?'#394333':n>.35?'#363e32':'#323a30';ctx.fillRect(x,y,TILE+1,TILE+1);
+  if(n>.77){ctx.strokeStyle='#68705a22';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+9,y+45);ctx.lineTo(x+22,y+35);ctx.lineTo(x+30,y+46);ctx.stroke()}
  }
+ for(const d of decorations){if(Math.abs(d.x-cam.x)>W*.7||Math.abs(d.y-cam.y)>H*.7)continue;let p=screen(d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(d.rot);ctx.fillStyle=d.type>.6?'#9a8b6940':'#202b224c';ctx.fillRect(-d.s,-d.s*2,d.s*2,d.s*4);ctx.restore()}
 }
-for(let i=0;i<220;i++){
- const a=i*2.17+1.1,r=10+Math.sqrt(i/220)*174,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+5,z+8)<6)continue;
- const plant=new THREE.Group();scene.add(plant);plant.position.set(x,terrainHeight(x,z)-.16,z);plant.rotation.y=a;
- const stem=new THREE.Mesh(stemGeo,floraMats[i%3]);stem.position.y=.48;stem.scale.set(1,1+(i%3)*.25,1);plant.add(stem);
- for(let j=0;j<5;j++){
-  const angle=j*Math.PI*2/5,leaf=new THREE.Mesh(leafGeo,j%2?floraMats[(i+1)%3]:plantGlow);
-  leaf.position.set(Math.cos(angle)*(.35+(i%3)*.08),.5+(j%2)*.17,Math.sin(angle)*(.35+(i%3)*.08));
-  leaf.scale.set(.16,.48,.13);leaf.rotation.z=-Math.cos(angle)*.55;leaf.rotation.x=Math.sin(angle)*.45;plant.add(leaf);
- }
- const bud=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),plantGlow);bud.position.y=1.1+(i%3)*.12;plant.add(bud);
+function drawTree(o,p){ctx.fillStyle='#151e19';ctx.beginPath();ctx.ellipse(p.x+4,p.y+9,20,10,0,0,6.28);ctx.fill();ctx.fillStyle='#51483a';ctx.fillRect(p.x-4,p.y-4,9,23);ctx.fillStyle='#26382d';ctx.beginPath();ctx.arc(p.x,p.y-8,19,0,6.28);ctx.fill();ctx.fillStyle='#3d4c39';ctx.beginPath();ctx.arc(p.x-7,p.y-13,10,0,6.28);ctx.fill();ctx.fillStyle='#718064';ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(p.x-8,p.y-17,5,0,6.28);ctx.fill();ctx.globalAlpha=1}
+function drawObject(o){if(o.dead)return;let p=screen(o);if(p.x<-70||p.x>W+70||p.y<-70||p.y>H+70)return;ctx.save();
+ if(o.type==='tree')drawTree(o,p);
+ else if(o.type==='rock'){ctx.fillStyle='#202521';ctx.beginPath();ctx.ellipse(p.x+2,p.y+7,18,12,0,0,6.28);ctx.fill();ctx.fillStyle='#77786b';ctx.beginPath();ctx.moveTo(p.x-16,p.y+5);ctx.lineTo(p.x-9,p.y-10);ctx.lineTo(p.x+3,p.y-16);ctx.lineTo(p.x+16,p.y-5);ctx.lineTo(p.x+19,p.y+7);ctx.closePath();ctx.fill();ctx.fillStyle='#a09c87';ctx.fillRect(p.x-7,p.y-9,6,2)}
+ else if(o.type==='berry'){ctx.fillStyle='#26372a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,6.28);ctx.fill();for(let i=0;i<4;i++){ctx.fillStyle='#9b5550';ctx.beginPath();ctx.arc(p.x-7+(i%2)*12,p.y-5+Math.floor(i/2)*10,3,0,6.28);ctx.fill()}}
+ else{ctx.fillStyle=o.type==='wreck'?'#59605a':'#746b58';ctx.fillRect(p.x-13,p.y-8,26,16);ctx.fillStyle='#202823';ctx.fillRect(p.x-8,p.y-5,15,4);ctx.strokeStyle='#a08a67';ctx.beginPath();ctx.moveTo(p.x-10,p.y+8);ctx.lineTo(p.x+13,p.y-9);ctx.stroke()}
+ if(o===near){ctx.strokeStyle='#d6b887';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.x,p.y,o.r+8,0,6.28);ctx.stroke();ctx.setLineDash([])}
+ ctx.restore()}
+function drawPlayer(){const x=W/2,y=H/2;ctx.fillStyle='#10151188';ctx.beginPath();ctx.ellipse(x,y+10,14,7,0,0,6.28);ctx.fill();ctx.fillStyle='#b1a58a';ctx.beginPath();ctx.arc(x,y-2,9,0,6.28);ctx.fill();ctx.fillStyle='#303b36';ctx.fillRect(x-8,y+3,16,12);ctx.fillStyle='#c17a52';ctx.fillRect(x-2,y-5,5,3);ctx.fillStyle='#d2c9ad';ctx.fillRect(x-5,y+7,4,3);ctx.fillRect(x+3,y+7,4,3)}
+function drawFires(){for(const f of fires){let p=screen(f);ctx.fillStyle='#191b16';ctx.beginPath();ctx.arc(p.x,p.y+3,13,0,6.28);ctx.fill();ctx.fillStyle='#c16e3d';ctx.beginPath();ctx.arc(p.x,p.y,7+Math.sin(performance.now()/140)*2,0,6.28);ctx.fill();ctx.fillStyle='#e7b76c';ctx.beginPath();ctx.arc(p.x,p.y-2,3,0,6.28);ctx.fill()}}
+function drawLighting(){
+ const hour=time/60;let darkness=hour<5?Math.min(.72,(5-hour)*.13):hour>18?Math.min(.76,(hour-18)*.12):hour<7?(7-hour)*.12:hour>16?(hour-16)*.09:0;
+ if(darkness>0){ctx.fillStyle='rgba(9,14,19,'+darkness+')';ctx.fillRect(0,0,W,H)}
+ for(const f of fires){let p=screen(f),g=ctx.createRadialGradient(p.x,p.y,3,p.x,p.y,125);g.addColorStop(0,'rgba(222,151,76,.25)');g.addColorStop(1,'rgba(222,151,76,0)');ctx.fillStyle=g;ctx.fillRect(p.x-125,p.y-125,250,250)}
 }
-const ventMat=new THREE.MeshStandardMaterial({color:0x566c68,metalness:.3,roughness:.8});
-const ventGlow=new THREE.MeshBasicMaterial({color:0xff9b69});
-for(let i=0;i<42;i++){
- const a=i*2.4+.7,r=16+Math.sqrt(i/42)*166,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const vent=new THREE.Group();scene.add(vent);vent.position.set(x,terrainHeight(x,z)-.12,z);
- const rock=new THREE.Mesh(new THREE.CylinderGeometry(.65,.95,.55,7),ventMat);rock.position.y=.25;rock.rotation.y=a;vent.add(rock);
- for(let j=0;j<3;j++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,.7,6),ventMat);tube.position.set(Math.cos(j*2.1)*.38,.75,Math.sin(j*2.1)*.38);tube.rotation.z=(j-1)*.28;vent.add(tube);}
- const light=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),ventGlow);light.position.y=1.13;vent.add(light);
-}
-const wreck=new THREE.Group();scene.add(wreck);wreck.position.set(19,terrainHeight(19,-9)-.1,-9);wreck.rotation.y=-.48;
-const wreckHull=mat(0x59636a,.58,.48),wreckTrim=mat(0xc17b52,.55,.42),wreckGlass=new THREE.MeshStandardMaterial({color:0x4e9a9b,emissive:0x143e43,emissiveIntensity:.5,metalness:.5,roughness:.25});
-prop(wreck,new THREE.BoxGeometry(7.5,1.15,2.8),wreckHull,[0,.9,0],[1,1,1]);
-prop(wreck,new THREE.BoxGeometry(2.3,1.35,2.4),wreckGlass,[-1.3,1.8,-.05],[1,1,1]);
-prop(wreck,new THREE.ConeGeometry(1.4,2.1,6),wreckHull,[3.8,.9,0],[1,1,1]).rotation.z=-Math.PI/2;
-for(let side of [-1,1]){
- const wing=prop(wreck,new THREE.BoxGeometry(4.2,.18,1.35),wreckTrim,[side*.45,.7,side*2.05],[1,1,1]);wing.rotation.z=side*.12;
- const engine=prop(wreck,new THREE.CylinderGeometry(.38,.5,1.25,8),wreckHull,[side*2.5,.72,side*1.05],[1,1,1]);engine.rotation.x=Math.PI/2;
- const flame=prop(wreck,new THREE.SphereGeometry(.23,10,8),new THREE.MeshBasicMaterial({color:0x72e5d2}),[side*2.5,.72,side*1.72],[1,1,1]);
-}
-for(let i=0;i<5;i++){const spar=prop(wreck,new THREE.BoxGeometry(.16,1.4,.16),wreckTrim,[-3.2+i*.5,1.3,1.1],[1,1,1]);spar.rotation.z=(i-2)*.35;}
-const wreckBeacon=prop(wreck,new THREE.SphereGeometry(.22,12,8),new THREE.MeshBasicMaterial({color:0xff986a}),[0,2.7,0],[1,1,1]);
-const ringPlanet=new THREE.Group();ringPlanet.position.set(72,37,-105);ringPlanet.rotation.set(.48,.2,-.25);scene.add(ringPlanet);
-const ringWorld=new THREE.Mesh(new THREE.SphereGeometry(5.4,32,24),new THREE.MeshStandardMaterial({color:0x9d756d,roughness:1,emissive:0x38201e,emissiveIntensity:.35}));ringPlanet.add(ringWorld);
-const ring=new THREE.Mesh(new THREE.RingGeometry(7,11,64),new THREE.MeshBasicMaterial({color:0xc99b77,side:THREE.DoubleSide,transparent:true,opacity:.48}));ring.rotation.x=-.22;ringPlanet.add(ring);
-const motePositions=[];for(let i=0;i<260;i++){const a=Math.random()*Math.PI*2,r=10+Math.random()*70;motePositions.push(Math.cos(a)*r,.3+Math.random()*8,Math.sin(a)*r);}
-const motesGeo=new THREE.BufferGeometry();motesGeo.setAttribute('position',new THREE.Float32BufferAttribute(motePositions,3));
-const motes=new THREE.Points(motesGeo,new THREE.PointsMaterial({color:0x9cebdc,size:.09,transparent:true,opacity:.52,sizeAttenuation:true}));scene.add(motes);
-
-// Exploration landmarks and recoverable supply caches.
-const landmarkMat=mat(0x52636a,.65,.4),landmarkGlow=new THREE.MeshStandardMaterial({color:0x86e5d3,emissive:0x267c70,emissiveIntensity:1.4,metalness:.25,roughness:.25});
-const landmarks=[{name:"THE GLASS GARDEN",x:27,z:15},{name:"RELAY SPIRE",x:-34,z:-24},{name:"THE SHATTERED BASIN",x:39,z:-43}];
-const landmarkObjects=[];
-for(let i=0;i<landmarks.length;i++){const l=landmarks[i],g=new THREE.Group();scene.add(g);g.position.set(l.x,terrainHeight(l.x,l.z)-.15,l.z);
- if(i===0){for(let j=0;j<7;j++){const a=j*Math.PI*2/7,cr=new THREE.Mesh(new THREE.ConeGeometry(.48,2.4+(j%3)*.55,5),crystalMat);cr.position.set(Math.cos(a)*1.4,1.15,Math.sin(a)*1.4);g.add(cr);}const core=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),landmarkGlow);core.position.y=2.9;g.add(core);}
- else if(i===1){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.42,8,8),landmarkMat);pole.position.y=4;g.add(pole);const dish=new THREE.Mesh(new THREE.SphereGeometry(1.65,16,10,0,Math.PI*2,0,Math.PI*.55),wreckTrim);dish.position.y=7.4;dish.rotation.x=Math.PI;g.add(dish);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),landmarkGlow);lamp.position.y=8.5;g.add(lamp);for(let j=0;j<3;j++){const arm=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.12),landmarkMat);arm.position.set(0,2+j*1.7,0);arm.rotation.y=j*1.05;g.add(arm);}}
- else{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.16,8,36),wreckTrim);ring.rotation.x=Math.PI/2;ring.position.y=.35;g.add(ring);for(let j=0;j<5;j++){const shard=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6+(j%3)*.5,5),crystalMat);const a=j*Math.PI*2/5;shard.position.set(Math.cos(a)*1.1,.8,Math.sin(a)*1.1);g.add(shard);}}
- const marker=new THREE.Mesh(new THREE.TorusGeometry(1.35,.055,6,32),landmarkGlow);marker.rotation.x=Math.PI/2;marker.position.y=.08;g.add(marker);landmarkObjects.push({data:l,group:g,discovered:false,marker});}
-
-// Monumental remnants of an older civilisation, visible across the expanded lowlands.
-const megastructureMat=mat(0x48575a,.78,.38),megastructureEdge=mat(0x8b806b,.68,.32),megastructureLight=new THREE.MeshStandardMaterial({color:0x75d9cb,emissive:0x246f69,emissiveIntensity:1.35,metalness:.3,roughness:.28});
-const megastructureSites=[[-112,-82],[-145,38],[-78,142],[42,154],[132,102],[158,-38],[92,-145],[-42,-158],[-166,-112]];
-for(let si=0;si<megastructureSites.length;si++){const [sx,sz]=megastructureSites[si],baseY=terrainHeight(sx,sz)-.18,g=new THREE.Group();scene.add(g);g.position.set(sx,baseY,sz);g.rotation.y=si*.73;const height=18+(si%4)*8,width=4+(si%3)*1.5;
- const plinth=new THREE.Mesh(new THREE.CylinderGeometry(width*2.5,width*2.9,1.8,8),megastructureMat);plinth.position.y=.9;g.add(plinth);
- for(let k=0;k<4;k++){const a=k*Math.PI/2,pylon=new THREE.Mesh(new THREE.BoxGeometry(width*.72,height,width*.72),megastructureMat);pylon.position.set(Math.cos(a)*width*1.5,height*.5,Math.sin(a)*width*1.5);pylon.rotation.y=a;g.add(pylon);const cap=new THREE.Mesh(new THREE.BoxGeometry(width*1.05,.8,width*1.05),megastructureEdge);cap.position.set(Math.cos(a)*width*1.5,height,Math.sin(a)*width*1.5);g.add(cap);}
- const crown=new THREE.Mesh(new THREE.TorusGeometry(width*2.15,.48,8,32),megastructureEdge);crown.rotation.x=Math.PI/2;crown.position.y=height*.72;g.add(crown);
- const core=new THREE.Mesh(new THREE.OctahedronGeometry(1.15,1),megastructureLight);core.position.y=height*.72;g.add(core);
- const cross=new THREE.Mesh(new THREE.BoxGeometry(width*5,.9,width*.65),megastructureMat);cross.position.y=height*.45;g.add(cross);
- for(let k=0;k<3;k++){const brace=new THREE.Mesh(new THREE.BoxGeometry(.7,height*.55,.7),megastructureEdge);brace.position.set((k-1)*width*1.15,height*.28,width*2.1);brace.rotation.z=(k-1)*.18;g.add(brace);}
-}
-const cacheMat=mat(0x475b62,.55,.55),cacheGlow=new THREE.MeshStandardMaterial({color:0xe7b86f,emissive:0x8d4e19,emissiveIntensity:1.1,metalness:.3,roughness:.3}),supplyCaches=[];
-for(let i=0;i<7;i++){const a=i*2.31,r=30+(i%4)*23,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+5,z+8)<10)continue;const g=new THREE.Group();scene.add(g);g.position.set(x,terrainHeight(x,z)-.12,z);const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.78),cacheMat);box.position.y=.42;box.castShadow=true;g.add(box);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,.82),wreckTrim);lid.position.set(0,.84,0);g.add(lid);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),cacheGlow);lamp.position.set(0,1.08,-.4);g.add(lamp);const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,24),cacheGlow);halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);supplyCaches.push({group:g,opened:false,phase:i*.8});}
-
-
-// Invisible first-person movement anchor. No player mesh is rendered.
-const player=new THREE.Object3D();
-scene.add(player);
-
-// Field outpost: a small safe landmark and its contract-giver.
-const outpost=new THREE.Group();scene.add(outpost);outpost.position.set(-5,terrainHeight(-5,-7)-.18,-7);
-const baseMat=mat(0x3e5960,.7,.25),trimMat=mat(0xc08c58,.55,.35),glassMat=new THREE.MeshStandardMaterial({color:0x77c9c5,emissive:0x174d50,emissiveIntensity:.7,metalness:.35,roughness:.2});
-function prop(parent,geo,material,pos,scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-prop(outpost,new THREE.CylinderGeometry(2.9,3.5,.55,8),baseMat,[0,.28,0],[1,1,1]);
-prop(outpost,new THREE.CylinderGeometry(2.35,2.65,.22,8),trimMat,[0,.66,0],[1,1,1]);
-for(let i=0;i<4;i++){const a=i*Math.PI/2;prop(outpost,new THREE.BoxGeometry(.35,2.8,.35),baseMat,[Math.cos(a)*2.35,1.9,Math.sin(a)*2.35],[1,1,1]);}
-prop(outpost,new THREE.CylinderGeometry(1.8,2.1,1.6,8,1,true),glassMat,[0,1.45,0],[1,1,1]);
-prop(outpost,new THREE.ConeGeometry(2.2,.65,8),baseMat,[0,2.55,0],[1,1,1]);
-const beacon=prop(outpost,new THREE.CylinderGeometry(.08,.08,3,8),trimMat,[0,3.6,0],[1,1,1]);
-const beaconLamp=prop(outpost,new THREE.SphereGeometry(.2,12,10),new THREE.MeshBasicMaterial({color:0x7cf2d1}),[0,5.15,0],[1,1,1]);
-const npc=new THREE.Group();scene.add(npc);npc.position.set(-5,terrainHeight(-5,-10)-.18,-10);
-const npcSuit=mat(0x9b8060,.8,.15),npcArmor=mat(0x293d49,.65,.25),npcVisor=new THREE.MeshStandardMaterial({color:0x8de1d5,emissive:0x246b63,emissiveIntensity:.8,metalness:.45,roughness:.2});
-prop(npc,new THREE.CapsuleGeometry(.34,.85,5,10),npcSuit,[0,1.05,0],[1,1,1]);
-prop(npc,new THREE.SphereGeometry(.3,16,12),npcArmor,[0,1.85,0],[1,1,1]);
-prop(npc,new THREE.SphereGeometry(.23,16,12),npcVisor,[0,1.87,-.18],[1,.65,.35]);
-prop(npc,new THREE.BoxGeometry(.82,.48,.4),npcArmor,[0,1.05,0],[1,1,1]);
-for(const side of [-1,1]){prop(npc,new THREE.CapsuleGeometry(.12,.62,4,8),npcSuit,[side*.43,.92,0],[1,1,1]);prop(npc,new THREE.CapsuleGeometry(.14,.68,4,8),npcArmor,[side*.2,.28,0],[1,1,1]);}
-const npcLight=prop(npc,new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial({color:0xe6bd78}),[0,2.28,0],[1,1,1]);
-const questText=document.getElementById("questText"),interactButton=document.getElementById("interact"),message=document.getElementById("message");
-let questState="available",coresRecovered=0,playerHealth=100,credits=0,playerLevel=1,playerXP=0,levelUpNotice=false,fireCooldown=0,enemyAttackCooldown=0,lootItems=[];const discoveries=document.getElementById("discoveries"),discoveryName=document.getElementById("discoveryName"),damageVignette=document.getElementById("damageVignette");let discoveryTimer=0,damageFlash=0,respawnTimer=0,elapsedTime=0,lastDamageTime=0;
-const enemyParts=[],enemies=[];
-function createEnemy(x,z,index){
- const group=new THREE.Group();scene.add(group);
- const skin=mat(index%2?0x84916b:0x718b70,.9),dark=mat(0x35483f,.95),eye=new THREE.MeshStandardMaterial({color:0xf2b66f,emissive:0x9a3c16,emissiveIntensity:1.8,roughness:.25});
- const parts=[];
- function part(geo,material,pos,scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;group.add(m);parts.push(m);enemyParts.push(m);return m;}
- part(new THREE.SphereGeometry(.62,18,14),skin,[0,1.12,0],[.82,1.05,.68]);
- part(new THREE.SphereGeometry(.43,18,14),skin,[0,1.95,-.06],[1,.9,.9]);
- part(new THREE.SphereGeometry(.19,12,10),dark,[0,1.64,-.48],[1,.55,.55]);
- part(new THREE.CapsuleGeometry(.16,.8,4,8),dark,[-.42,.48,0],[1,1,1]);
- part(new THREE.CapsuleGeometry(.16,.8,4,8),dark,[.42,.48,0],[1,1,1]);
- part(new THREE.SphereGeometry(.105,12,8),eye,[-.2,2.02,-.43],[1,1,.6]);
- part(new THREE.SphereGeometry(.105,12,8),eye,[.2,2.02,-.43],[1,1,.6]);
- group.position.set(x,terrainHeight(x,z)-.18,z);
- group.scale.setScalar(index%3===1?1.18:index%3===2?.88:1);const enemyData={group,parts,health:index%3===1?125:80,maxHealth:index%3===1?125:80,moveSpeed:index%3===2?1.7:index%3===1?.85:1.2,damage:index%3===1?11:index%3===2?6:8,alive:true,attackCooldown:Math.random()*.8,index,spawnX:x,spawnZ:z,respawnAt:0};if(index%3===1){const crest=new THREE.Mesh(new THREE.ConeGeometry(.3,.85,5),dark);crest.position.set(0,2.55,.02);group.add(crest);parts.push(crest);enemyParts.push(crest);}if(index%3===2){const dorsal=new THREE.Mesh(new THREE.ConeGeometry(.32,.9,5),skin);dorsal.position.set(0,1.5,.48);dorsal.rotation.x=Math.PI/2;group.add(dorsal);parts.push(dorsal);enemyParts.push(dorsal);}
- enemies.push(enemyData);return enemyData;
-}
-createEnemy(12,-22,0);createEnemy(-19,-30,1);createEnemy(25,-39,2);createEnemy(34,8,3);createEnemy(-36,12,4);createEnemy(8,-52,5);createEnemy(-48,-42,6);
-const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);const laserCoreMat=new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:1,depthTest:false,depthWrite:false,toneMapped:false});const laserGlowMat=new THREE.MeshBasicMaterial({color:0x27f4e6,transparent:true,opacity:.72,depthTest:false,depthWrite:false,toneMapped:false});const laserGeometry=new THREE.CylinderGeometry(.045,.045,1,8);const laserGlowGeometry=new THREE.CylinderGeometry(.13,.13,1,8);const laserBeam=new THREE.Group();const laserGlow=new THREE.Mesh(laserGlowGeometry,laserGlowMat);const laserCore=new THREE.Mesh(laserGeometry,laserCoreMat);laserBeam.add(laserGlow,laserCore);laserBeam.renderOrder=10;laserBeam.visible=false;scene.add(laserBeam);let laserTimer=0;
-const targetInfo=document.getElementById("targetInfo"),enemyFill=document.getElementById("enemyFill"),targetStatus=document.getElementById("targetStatus"),healthFill=document.getElementById("healthFill"),healthText=document.getElementById("healthText"),creditsText=document.getElementById("credits"),xpFill=document.getElementById("xpFill"),levelText=document.getElementById("levelText"),crosshair=document.getElementById("crosshair");
-const statsButton=document.getElementById("stats"),menuShade=document.getElementById("menuShade"),menuContent=document.getElementById("menuContent"),menuTabs=document.getElementById("menuTabs");let menuOpen=false,activeTab="weapons",fieldRations=0,activeContainer=null;const inventory={weapons:[{id:"sidearm",name:"Frontier Sidearm",slot:"weapon",damage:16,description:"Standard issue automatic sidearm."}],gear:[],misc:[]};const equipped={weapon:"sidearm",head:null,chest:null,legs:null};const gearSlots=["head","chest","legs"];const cacheLoot=[
-[{id:"carbine",name:"Frontier Carbine",slot:"weapon",damage:24,description:"A dependable long-range frontier rifle."},{id:"helmet",name:"Surveyor Helmet",slot:"head",resistance:.05,description:"A reinforced helmet with a clear field visor."},{id:"medgel",name:"Medical Gel",quantity:2,description:"Single-use suit repair gel."}],
-[{id:"jacket",name:"Aegis Field Jacket",slot:"chest",resistance:.15,description:"Layered impact-weave chest protection."},{id:"ration",name:"Field Ration",quantity:2,description:"A sealed emergency meal."},{id:"credits-chip",name:"Credit Scrip",quantity:65,description:"A bundle of recovered frontier credits."}],
-[{id:"greaves",name:"Strider Greaves",slot:"legs",resistance:.08,description:"Lightweight leg armour for rough terrain."},{id:"smg",name:"Frontier Machine Pistol",slot:"weapon",damage:19,description:"A compact automatic weapon."},{id:"medgel-b",name:"Medical Gel Pack",quantity:3,description:"Emergency medical supplies."}],
-[{id:"marksman",name:"Longwatch Rifle",slot:"weapon",damage:32,description:"A heavy precision rifle recovered from a survey post."},{id:"visor",name:"Dusk Survey Visor",slot:"head",resistance:.09,description:"A sealed visor with reinforced optics."},{id:"credits-chip-b",name:"Old Colony Scrip",quantity:110,description:"A pouch of old colony currency."}],
-[{id:"scoutcoat",name:"Pathfinder Coat",slot:"chest",resistance:.1,description:"A flexible coat reinforced with ceramic plates."},{id:"boots",name:"Grav-Tread Boots",slot:"legs",resistance:.06,description:"Shock-absorbing boots for uneven terrain."},{id:"ration-b",name:"Packed Rations",quantity:3,description:"Three days of compact field food."}],
-[{id:"burst",name:"Three-Round Carbine",slot:"weapon",damage:27,description:"A rugged burst-fire service weapon."},{id:"helmet-b",name:"Ridgeguard Helmet",slot:"head",resistance:.07,description:"A heavy helmet built for exposed terrain."},{id:"medgel-c",name:"Trauma Foam",quantity:2,description:"Rapid-seal foam for suit breaches."}],
-[{id:"bulwark",name:"Bulwark Chest Rig",slot:"chest",resistance:.2,description:"Heavy protection salvaged from a security unit."},{id:"legs-b",name:"Expedition Greaves",slot:"legs",resistance:.11,description:"Armoured greaves with flexible joints."},{id:"credits-chip-c",name:"Frontier Data Wallet",quantity:85,description:"Encrypted credits recovered from a terminal."}]
-]
-
-const SAVE_KEY="orpheus7-save-v1";
-const saveStatus=document.getElementById("saveStatus");
-let saveDirty=true;
-function buildSaveData(){
- const caches=supplyCaches.map((cache,index)=>({items:(cache.items||cacheLoot[index%cacheLoot.length].map(item=>({...item,taken:false}))).map(item=>({id:item.id,taken:!!item.taken}))}));
- return {version:1,savedAt:Date.now(),player:{x:player.position.x,z:player.position.z},health:playerHealth,credits,level:playerLevel,xp:playerXP,questState,coresRecovered,fieldRations,inventory:JSON.parse(JSON.stringify(inventory)),equipped:{...equipped},landmarks:landmarkObjects.map(point=>!!point.discovered),caches};
-}
-function saveGame(showMessage=false){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(buildSaveData()));saveDirty=false;if(saveStatus)saveStatus.textContent="SAVED LOCALLY · "+new Date().toLocaleTimeString();if(showMessage)message.textContent="GAME SAVED ON THIS DEVICE";return true;}
- catch(error){if(saveStatus)saveStatus.textContent="SAVE FAILED · STORAGE UNAVAILABLE";if(showMessage)message.textContent="SAVE FAILED · DEVICE STORAGE UNAVAILABLE";return false;}
-}
-function loadGame(showMessage=false){
- try{
-  const raw=localStorage.getItem(SAVE_KEY);if(!raw){if(showMessage)message.textContent="NO LOCAL SAVE FOUND";return false;}
-  const data=JSON.parse(raw);
-  if(!data||data.version!==1||!data.player||!Array.isArray(data.inventory?.weapons)||!Array.isArray(data.inventory?.gear)||!Array.isArray(data.inventory?.misc))throw new Error("Invalid save data");
-  const clamp=(v,fallback,min,max)=>Number.isFinite(v)?THREE.MathUtils.clamp(v,min,max):fallback;
-  player.position.set(clamp(data.player.x,-5,-190,190),0,clamp(data.player.z,-13,-190,190));
-  player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
-  playerHealth=clamp(data.health,100,0,100);credits=Math.floor(clamp(data.credits,0,0,2147483647));playerLevel=Math.floor(clamp(data.level,1,1,100));playerXP=Math.floor(clamp(data.xp,0,0,100000000));while(playerXP>=100+(playerLevel-1)*50&&playerLevel<100){playerXP-=100+(playerLevel-1)*50;playerLevel++;}coresRecovered=Math.floor(clamp(data.coresRecovered,0,0,3));fieldRations=Math.floor(clamp(data.fieldRations,0,0,999999));
-  questState=["available","active","return","complete"].includes(data.questState)?data.questState:"available";
-  inventory.weapons=data.inventory.weapons.filter(item=>item&&typeof item.id==="string"&&typeof item.name==="string").map(item=>({...item}));
-  inventory.gear=data.inventory.gear.filter(item=>item&&typeof item.id==="string"&&typeof item.name==="string"&&gearSlots.includes(item.slot)).map(item=>({...item}));
-  inventory.misc=data.inventory.misc.filter(item=>item&&typeof item.id==="string"&&typeof item.name==="string").map(item=>({...item}));
-  if(!inventory.weapons.some(item=>item.id==="sidearm"))inventory.weapons.unshift({id:"sidearm",name:"Frontier Sidearm",slot:"weapon",damage:16,description:"Standard issue automatic sidearm."});
-  for(const slot of ["weapon",...gearSlots]){const id=data.equipped?.[slot];const list=slot==="weapon"?inventory.weapons:inventory.gear;equipped[slot]=id&&list.some(item=>item.id===id&&item.slot===slot)?id:null;}
-  if(!equipped.weapon)equipped.weapon="sidearm";
-  for(let i=0;i<landmarkObjects.length;i++)landmarkObjects[i].discovered=!!data.landmarks?.[i];
-  for(let i=0;i<supplyCaches.length;i++){const base=cacheLoot[i%cacheLoot.length].map(item=>({...item,taken:false}));const taken=new Set((data.caches?.[i]?.items||[]).filter(item=>item&&item.taken).map(item=>item.id));for(const item of base)item.taken=taken.has(item.id);supplyCaches[i].items=base;}
-  healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";creditsText.textContent="CREDITS · "+credits;updateProgressUI();updateQuestUI();renderFieldMenu();saveDirty=false;
-  if(saveStatus)saveStatus.textContent="SAVE LOADED · "+(data.savedAt?new Date(data.savedAt).toLocaleString():"LOCAL");
-  if(showMessage)message.textContent="LOCAL SAVE LOADED";return true;
- }catch(error){if(saveStatus)saveStatus.textContent="SAVE DATA INVALID";if(showMessage)message.textContent="SAVE COULD NOT BE LOADED";return false;}
-}
-
-function updateProgressUI(){const needed=100+(playerLevel-1)*50;xpFill.style.width=(playerXP/needed*100)+"%";levelText.textContent="LEVEL "+playerLevel+" · "+playerXP+" / "+needed+" XP";}
-function awardXP(amount){if(playerLevel>=100)return;playerXP+=amount;let gained=0;while(playerLevel<100&&playerXP>=100+(playerLevel-1)*50){playerXP-=100+(playerLevel-1)*50;playerLevel++;gained++;}updateProgressUI();saveDirty=true;if(gained)levelUpNotice=true;}
-function updateQuestUI(){
- if(questState==="available")questText.textContent="Mara Venn · Speak to the outpost scout.";
- else if(questState==="active")questText.textContent="Recover alien data cores · "+coresRecovered+" / 3";
- else if(questState==="return")questText.textContent="All cores recovered. Return to Mara.";
- else questText.textContent="Contract complete · Outpost secured.";
-}
-function interact(){if(activeContainer){const cache=activeContainer;setMenu(true);renderContainer(cache);return;}if(questState==="available"){questState="active";saveDirty=true;message.textContent="CONTRACT ACCEPTED · RECOVER 3 ALIEN CORES";updateQuestUI();}else if(questState==="return"){questState="complete";saveDirty=true;credits+=120;awardXP(150);creditsText.textContent="CREDITS · "+credits;message.textContent="CONTRACT COMPLETE · +120 CREDITS · +150 XP";updateQuestUI();}else if(questState==="active"){message.textContent="MARA: THE CREATURES ARE CARRYING OUR MISSING DATA CORES. BRING ME THREE.";}else{message.textContent="MARA: THE OUTPOST IS SAFE. GOOD WORK.";}}
-interactButton.addEventListener("click",interact);
-function itemById(id){return [...inventory.weapons,...inventory.gear].find(item=>item.id===id);}
-function itemRow(item,category){const isEquipped=category==="weapons"?equipped.weapon===item.id:equipped[item.slot]===item.id;return "<div class='entry itemEntry'><span><b>"+item.name+"</b><small class='muted'><br>"+item.description+"</small></span><button class='itemAction' data-action='"+(isEquipped?"unequip":"equip")+"' data-id='"+item.id+"'>"+(isEquipped?"UNEQUIP":"EQUIP")+"</button></div>";}
-function renderContainer(cache){activeContainer=cache;const contents=cache.items.filter(item=>!item.taken);menuTabs.style.display="none";menuContent.innerHTML="<h3>"+cache.name+"</h3><p class='muted'>Inspect the contents and take only what you need.</p>"+(contents.length?contents.map((item,index)=>"<div class='entry itemEntry'><span><b>"+item.name+"</b><small class='muted'><br>"+item.description+"</small></span><button class='itemAction' data-action='take' data-id='"+item.id+"'>TAKE</button></div>").join(""):"<p class='muted'>This container is empty.</p>")+"<button id='containerBack' class='itemAction'>BACK TO INVENTORY</button>";}
-function renderFieldMenu(){menuTabs.style.display="flex";const row=(a,b)=>"<div class='entry'><span>"+a+"</span><b class='pill'>"+b+"</b></div>";let html="";if(activeTab==="weapons"){html="<h3>WEAPONS</h3>"+row("Equipped weapon",itemById(equipped.weapon)?.name||"None")+inventory.weapons.map(item=>itemRow(item,"weapons")).join("");}else if(activeTab==="gear"){html="<h3>GEAR</h3>"+gearSlots.map(slot=>row(slot.toUpperCase(),itemById(equipped[slot])?.name||"Empty")).join("")+inventory.gear.map(item=>itemRow(item,"gear")).join("");}else{html="<h3>MISCELLANEOUS</h3>"+row("Level",playerLevel)+row("Experience",playerXP+" / "+(100+(playerLevel-1)*50)+" XP")+row("Weapon damage bonus","+"+((playerLevel-1)*2)+"%")+row("Credits",credits)+row("Alien data cores",coresRecovered+" / 3")+row("Field rations",fieldRations)+row("Supply caches opened",supplyCaches.filter(c=>c.items&&c.items.every(item=>item.taken)).length+" / "+supplyCaches.length)+inventory.misc.map(item=>{const usable=(item.id.includes("medgel")||item.id.includes("trauma"))&&(item.quantity||0)>0;return "<div class='entry itemEntry'><span>"+item.name+"<small class='muted'><br>Quantity: "+(item.quantity||0)+"</small></span>"+(usable?"<button class='itemAction' data-action='use' data-id='"+item.id+"'>USE</button>":"")+"</div>";}).join("");}menuContent.innerHTML=html;menuTabs.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.tab===activeTab));}
-function setMenu(open){menuOpen=open;menuShade.classList.toggle("visible",open);if(open){activeContainer=null;renderFieldMenu();}else{activeContainer=null;menuTabs.style.display="flex";}}
-menuContent.addEventListener("click",event=>{const button=event.target.closest("button[data-action]");if(button){const action=button.dataset.action;if(action==="take"&&activeContainer){const item=activeContainer.items.find(value=>value.id===button.dataset.id&&!value.taken);if(item){item.taken=true;saveDirty=true;if(item.slot==="weapon")inventory.weapons.push(item);else if(gearSlots.includes(item.slot))inventory.gear.push(item);else{if(item.id.includes("credits")){credits=Math.min(2147483647,credits+(item.quantity||0));creditsText.textContent="CREDITS · "+credits;}else if(item.id.includes("medgel")||item.id.includes("trauma")){}else{fieldRations+=item.quantity||1;}inventory.misc.push(item);}message.textContent="ITEM TAKEN · "+item.name;}renderContainer(activeContainer);}else if(action==="use"){const item=inventory.misc.find(value=>value.id===button.dataset.id);if(item&&item.quantity>0){if(playerHealth>=100){message.textContent="VITALS ALREADY FULL";return;}const heal=item.id.includes("trauma")?45:30;const restored=Math.min(100-playerHealth,heal);playerHealth+=restored;item.quantity--;if(item.quantity<=0)inventory.misc=inventory.misc.filter(value=>value!==item);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";saveDirty=true;message.textContent=item.name+" USED · +"+Math.round(restored)+" VITALS";renderFieldMenu();}}else{const item=itemById(button.dataset.id);if(item){equipped[item.slot]=action==="equip"?item.id:null;saveDirty=true;message.textContent=(action==="equip"?"EQUIPPED · ":"UNEQUIPPED · ")+item.name;renderFieldMenu();}}return;}if(event.target.closest("#containerBack")){activeContainer=null;renderFieldMenu();}});
-statsButton.addEventListener("click",()=>setMenu(!menuOpen));document.getElementById("menuClose").addEventListener("click",()=>setMenu(false));menuTabs.addEventListener("click",event=>{const button=event.target.closest("button[data-tab]");if(button){activeTab=button.dataset.tab;renderFieldMenu();}});addEventListener("keydown",event=>{if(event.code==="Escape"&&menuOpen)setMenu(false);});addEventListener("keydown",event=>{if(event.code==="KeyE"&&interactButton.classList.contains("visible"))interact();});updateQuestUI();
-loadGame(false);
-document.getElementById("saveNow").addEventListener("click",()=>saveGame(true));
-document.getElementById("loadSave").addEventListener("click",()=>{if(loadGame(true))setMenu(true);});
-addEventListener("pagehide",()=>saveGame(false));
-addEventListener("beforeunload",()=>saveGame(false));
-let autosaveClock=0;
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
-let joyX=0,joyY=0,active=false,pointerId=null,yaw=0,pitch=-.08;
-function updateJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=(r.width-48)/2,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max;}joyX=dx/max;joyY=dy/max;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
-function releaseJoy(){active=false;pointerId=null;joyX=0;joyY=0;stick.style.transform='translate(0px,0px)';}
-joy.addEventListener('pointerdown',e=>{active=true;pointerId=e.pointerId;joy.setPointerCapture(pointerId);updateJoy(e);});
-joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)updateJoy(e);});joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
-const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();releaseJoy();});
-let lookPointer=null,lastLookX=0,lastLookY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}else if(e.clientX>innerWidth*.42){lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.003,-1.15,.75);});
-function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
-renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
-const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3(),rayDirection=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;autosaveClock+=dt;if(autosaveClock>=10){autosaveClock=0;if(saveDirty)saveGame(false);}fireCooldown-=dt;enemyAttackCooldown-=dt;if(laserTimer>0){laserTimer-=dt;const fade=Math.max(0,laserTimer/.22);laserCoreMat.opacity=fade;laserGlowMat.opacity=fade*.72;if(laserTimer<=0)laserBeam.visible=false;}if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;saveDirty=true;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);saveDirty=true;healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
-let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
-forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
-move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
-if(input>.08&&playerHealth>0&&respawnTimer<=0){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-190,190);player.position.z=THREE.MathUtils.clamp(player.position.z,-190,190);saveDirty=true;}
-player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
-camera.position.set(player.position.x,player.position.y+1.68,player.position.z);
-const cp=Math.cos(pitch);cameraTarget.set(camera.position.x-Math.sin(yaw)*cp,camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*cp);camera.lookAt(cameraTarget);
-// Scout interaction and contract state.
-let nearestCache=null,nearestDistance=3.1;for(const cache of supplyCaches){const distance=Math.hypot(player.position.x-cache.group.position.x,player.position.z-cache.group.position.z);if(distance<nearestDistance){nearestCache=cache;nearestDistance=distance;}}const scoutDistance=Math.hypot(player.position.x-npc.position.x,player.position.z-npc.position.z);const nearScout=scoutDistance<3.3;activeContainer=nearestCache;interactButton.classList.toggle("visible",!!nearestCache||nearScout);interactButton.textContent=nearestCache?"BROWSE CONTAINER":questState==="available"?"TALK TO MARA":questState==="return"?"CLAIM REWARD":"TALK TO MARA";
-npc.rotation.y=Math.atan2(player.position.x-npc.position.x,player.position.z-npc.position.z);
-beaconLamp.material.opacity=.65+Math.sin(performance.now()*.004)*.3;
-// Discover landmarks and collect field supply caches.
-for(const point of landmarkObjects){if(!point.discovered&&Math.hypot(player.position.x-point.data.x,player.position.z-point.data.z)<7){point.discovered=true;saveDirty=true;awardXP(50);discoveryName.textContent=point.data.name;discoveries.classList.add("visible");discoveryTimer=4.2;saveDirty=true;credits+=60;creditsText.textContent="CREDITS · "+credits;message.textContent=point.data.name+" DISCOVERED · +60 CREDITS";}}
-for(let ci=0;ci<supplyCaches.length;ci++){const cache=supplyCaches[ci];cache.group.rotation.y=Math.sin(elapsedTime*.6+cache.phase)*.035;if(!cache.items){cache.items=(cacheLoot[ci%cacheLoot.length]||[]).map(item=>({...item,taken:false}));cache.name="FIELD CONTAINER";}}
-
-// Hostiles pursue only when the player gets close. Every creature has its own health and attack timer.
-for(const enemyData of enemies){
- if(!enemyData.alive)continue;
- const dx=player.position.x-enemyData.group.position.x,dz=player.position.z-enemyData.group.position.z,dist=Math.hypot(dx,dz);
- if(dist<24&&dist>2.1){enemyData.group.position.x+=dx/dist*enemyData.moveSpeed*dt;enemyData.group.position.z+=dz/dist*1.15*dt;}
- enemyData.group.position.y=terrainHeight(enemyData.group.position.x,enemyData.group.position.z)-.18;
- enemyData.group.rotation.y=Math.atan2(dx,dz);
- enemyData.attackCooldown-=dt;
- if(dist<2.5&&enemyData.attackCooldown<=0&&playerHealth>0&&respawnTimer<=0){playerHealth=Math.max(0,playerHealth-enemyData.damage*(Math.max(.55,1-gearSlots.reduce((sum,slot)=>sum+(itemById(equipped[slot])?.resistance||0),0))));enemyData.attackCooldown=1.15;lastDamageTime=elapsedTime;saveDirty=true;damageFlash=.28;damageVignette.style.opacity=".72";healthFill.style.width=playerHealth+"%";healthText.textContent=playerHealth+" / 100";if(playerHealth<=0){respawnTimer=3.2;message.textContent="SUIT FAILURE · EMERGENCY RECOVERY IN PROGRESS";}}
-}
-// Automatic weapon locks onto the creature directly under the crosshair.
-scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);camera.getWorldDirection(rayDirection);raycaster.set(camera.position,rayDirection);
-let aimedEnemy=null,aimedHit=null,nearest=Infinity;
-for(const enemyData of enemies){if(!enemyData.alive)continue;const hits=raycaster.intersectObjects(enemyData.parts,false);if(hits.length&&hits[0].distance<42&&hits[0].distance<nearest){nearest=hits[0].distance;aimedEnemy=enemyData;aimedHit=hits[0];}}
-targetInfo.classList.toggle("visible",!!aimedEnemy);crosshair.classList.toggle("locked",!!aimedEnemy);
-if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
- targetStatus.textContent="TARGET ACQUIRED · AUTO FIRE";
- enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
- if(fireCooldown<=0){
-  aimedEnemy.health=Math.max(0,aimedEnemy.health-(itemById(equipped.weapon)?.damage||0)*(1+(playerLevel-1)*.02));fireCooldown=.24;const beamDirection=aimedHit.point.clone().sub(camera.position),beamLength=beamDirection.length();laserBeam.position.copy(camera.position).add(aimedHit.point).multiplyScalar(.5);laserBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),beamDirection.normalize());laserCore.scale.set(1,beamLength,1);laserGlow.scale.set(1,beamLength,1);laserCoreMat.opacity=1;laserGlowMat.opacity=.72;laserBeam.visible=true;laserTimer=.22;
-  enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
-  if(aimedEnemy.health<=0){
-   aimedEnemy.alive=false;aimedEnemy.group.visible=false;aimedEnemy.respawnAt=elapsedTime+24;saveDirty=true;awardXP(35);credits+=35;creditsText.textContent="CREDITS · "+credits;
-   const lootMat=new THREE.MeshStandardMaterial({color:0x68e2c1,emissive:0x176d5a,emissiveIntensity:1.2,metalness:.35,roughness:.25});
-   const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,1),lootMat);
-   core.position.set(aimedEnemy.group.position.x,aimedEnemy.group.position.y+.65,aimedEnemy.group.position.z);core.castShadow=true;scene.add(core);
-   lootItems.push({mesh:core,sourceY:core.position.y,phase:Math.random()*6.28});
-   message.textContent=levelUpNotice?"LEVEL UP · LEVEL "+playerLevel+" · DAMAGE INCREASED":"HOSTILE ELIMINATED · DATA CORE DROPPED";levelUpNotice=false;
-  }
- }
-}else{
- const remaining=enemies.filter(e=>e.alive).length;
- targetStatus.textContent=remaining===0?"AREA CLEAR":"SCANNING · "+remaining+" HOSTILES";
-}
-// Respawn wildlife after a quiet interval, keeping explored areas alive.
-for(const enemyData of enemies){if(!enemyData.alive&&enemyData.respawnAt>0&&elapsedTime>=enemyData.respawnAt){enemyData.alive=true;enemyData.health=enemyData.maxHealth;enemyData.group.position.set(enemyData.spawnX,terrainHeight(enemyData.spawnX,enemyData.spawnZ)-.18,enemyData.spawnZ);enemyData.group.visible=true;enemyData.attackCooldown=2.5;enemyData.respawnAt=0;}}
-// Collect dropped cores and advance the contract.
-for(let i=lootItems.length-1;i>=0;i--){
- const item=lootItems[i];item.mesh.rotation.y+=dt*1.8;item.mesh.position.y=item.sourceY+Math.sin(performance.now()*.003+item.phase)*.13;
- if(player.position.distanceTo(item.mesh.position)<1.8){
-  scene.remove(item.mesh);lootItems.splice(i,1);
-  if(questState==="active"){coresRecovered=Math.min(3,coresRecovered+1);saveDirty=true;awardXP(10);message.textContent="ALIEN CORE SECURED · "+coresRecovered+" / 3 · +10 XP";if(coresRecovered>=3)questState="return";updateQuestUI();}
-  else{saveDirty=true;credits+=25;creditsText.textContent="CREDITS · "+credits;message.textContent="DATA CORE COLLECTED · +25 CREDITS";}
- }
-}
-stars.rotation.y+=dt*.0015;ringPlanet.rotation.y+=dt*.012;motes.rotation.y+=dt*.008;for(const point of landmarkObjects)point.marker.rotation.z+=dt*.35;renderer.render(scene,camera);}
-animate();
-function resizeGame(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));}addEventListener('resize',resizeGame);if(window.visualViewport)visualViewport.addEventListener('resize',resizeGame);
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;time+=dt*2.1;if(time>=1440){time-=1440;day++;say('Day '+day+'. Another one survived.');save()}
+ const len=Math.hypot(moveX,moveY);let vx=0,vy=0;if(len>.08){vx=moveX/Math.max(1,len);vy=moveY/Math.max(1,len);const speed=player.speed*(player.stamina<8?.72:1);let nx=player.x+vx*speed*dt,ny=player.y+vy*speed*dt;nx=Math.max(22,Math.min(WORLD-22,nx));ny=Math.max(22,Math.min(WORLD-22,ny));let blocked=false;for(const o of objects){if(o.dead||o.type!=='tree'&&o.type!=='rock')continue;if(Math.hypot(nx-o.x,ny-o.y)<o.r+10){blocked=true;break}}if(!blocked){player.x=nx;player.y=ny}}
+ player.hunger=Math.max(0,player.hunger-dt*.22);player.stamina=Math.min(100,player.stamina+dt*8);if(player.hunger<=0)player.health=Math.max(0,player.health-dt*1.7);
+ cam.x+=(player.x-cam.x)*Math.min(1,dt*7);cam.y+=(player.y-cam.y)*Math.min(1,dt*7);
+ near=closest();if(near){$('promptText').textContent=actionName(near);$('prompt').classList.add('show')}else $('prompt').classList.remove('show');
+ drawGround();for(const o of objects)drawObject(o);drawFires();drawPlayer();drawLighting();
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
+ updateUI();requestAnimationFrame(frame)}
+function setMove(x,y){moveX=x;moveY=y}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e'||e.key===' ')interact();if(e.key.toLowerCase()==='i'||e.key.toLowerCase()==='tab'){e.preventDefault();toggleInventory()}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function keyboardMove(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(Math.hypot(x,y)>0)setMove(x,y);else if(!stickPointer)setMove(0,0);requestAnimationFrame(keyboardMove)}keyboardMove();
+const stick=$('stick'),nub=$('nub');
+function stickAt(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*m,y=Math.sin(a)*m;nub.style.transform='translate('+x+'px,'+y+'px)';setMove(x/34,y/34)}
+stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickAt(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)stickAt(e)});
+function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;nub.style.transform='';setMove(0,0)}
+stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+$('actBtn').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('eatBtn').addEventListener('pointerdown',e=>{e.preventDefault();eat()});
+function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').classList.toggle('open',inventoryOpen);if(inventoryOpen)setMove(0,0)}
+$('bagBtn').addEventListener('click',toggleInventory);$('closeInv').addEventListener('click',toggleInventory);$('campBtn').addEventListener('click',craftFire);$('saveBtn').addEventListener('click',save);$('resetBtn').addEventListener('click',newRun);
+addEventListener('pagehide',()=>{try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),fires}))}catch(e){}});
+updateUI();requestAnimationFrame(frame);
+})();
 </script>
-</body></html>
+</body>
+</html>
