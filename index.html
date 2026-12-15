@@ -41,7 +41,7 @@ for(let i=0;i<31;i++){
 function smooth(a,b,v){const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
 function terrainHeight(x,z){
  let h=Math.sin(x*.075)*Math.cos(z*.09)*.42+Math.sin((x+z)*.19)*.15+Math.sin(x*.31+z*.17)*.055+Math.sin(x*.047-z*.061)*.28;
- for(const c of craterFields){const q=Math.hypot(x-c.x,z-c.z)/c.r;if(q<1.55){h+=-c.depth*(1-smooth(0,1,q))*Math.pow(1-q,.55)+c.rim*Math.exp(-Math.pow((q-1.02)/.19,2))+.13*Math.exp(-Math.pow((q-1.42)/.28,2));}}
+ for(const c of craterFields){const q=Math.hypot(x-c.x,z-c.z)/c.r;if(q<1.55){h+=(q<1?-c.depth*(1-smooth(0,1,q))*Math.pow(1-q,.55):0)+c.rim*Math.exp(-Math.pow((q-1.02)/.19,2))+.13*Math.exp(-Math.pow((q-1.42)/.28,2));}}
  return h;
 }
 const groundMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
@@ -69,12 +69,12 @@ for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=83+(i%5)*4,h=8+(i%7)*2.5;const m=
 // Instanced stones keep the richer ground affordable on phones.
 const stoneMats=[mat(0x85838a),mat(0x666b75),mat(0xaaa3a0),mat(0x575e68)];
 const stoneGeo=new THREE.DodecahedronGeometry(1,0);
-for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],150);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<600;i++){if(i%4!==k)continue;const a=i*2.137,r=5+(i%29)*2.2;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)+.10,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
+for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],150);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<600;i++){if(i%4!==k)continue;const a=i*2.137,r=5+(i%29)*2.2;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)-.08,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
 
 // Larger fractured boulders with small companion stones.
 const boulderMats=[mat(0x777982),mat(0x5e626c),mat(0x929097)];
-for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
-for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
+for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
 
 // Astronaut built from articulated pieces with pivot joints for a readable walk cycle.
 const player=new THREE.Group();scene.add(player);
@@ -134,7 +134,7 @@ if(moving){if(input>1)move.normalize();const speed=5.8;player.position.addScaled
 const angle=Math.atan2(-move.x,-move.z);let d=THREE.MathUtils.euclideanModulo(angle-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;player.rotation.y+=d*(1-Math.exp(-dt*9));}
 walkTime+=dt*(moving?10:2.2);const gait=moving?1:0;
 for(let i=0;i<2;i++){const phase=walkTime+(i===0?0:Math.PI);legs[i].rotation.x=Math.sin(phase)*.58*gait;arms[i].rotation.x=-Math.sin(phase)*.43*gait;arms[i].rotation.z=(i===0?-.08:.08)+Math.sin(phase)*.045*gait;}
-player.position.y=terrainHeight(player.position.x,player.position.z)+.18+(moving?Math.abs(Math.sin(walkTime*2))*.045:Math.sin(walkTime)*.012);player.rotation.z=moving?Math.sin(walkTime)*.018:0;
+player.position.y=terrainHeight(player.position.x,player.position.z)-.18+(moving?Math.abs(Math.sin(walkTime*2))*.045:Math.sin(walkTime)*.012);player.rotation.z=moving?Math.sin(walkTime)*.018:0;
 camera.position.copy(player.position).add(cameraOffset);cameraTarget.set(player.position.x,.9,player.position.z);camera.lookAt(cameraTarget);
 stars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
 animate();
