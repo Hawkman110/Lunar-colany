@@ -130,7 +130,8 @@ function updateQuestUI(){
 function interact(){
  if(questState==="available"){questState="active";message.textContent="CONTRACT ACCEPTED · RECOVER 3 ALIEN CORES";updateQuestUI();}
  else if(questState==="return"){questState="complete";credits+=120;creditsText.textContent="CREDITS · "+credits;message.textContent="CONTRACT COMPLETE · +120 CREDITS";updateQuestUI();}
- else if(questState==="active"){message.textContent="MARA: THE CREATURES ARE CARRYING OUR MISSING DATA CORES. BRING ME THREE.";}\n else if(questState==="complete"){message.textContent="MARA: THE OUTPOST IS SAFE. GOOD WORK."; }
+ else if(questState==="active"){message.textContent="MARA: THE CREATURES ARE CARRYING OUR MISSING DATA CORES. BRING ME THREE.";}
+ else if(questState==="complete"){message.textContent="MARA: THE OUTPOST IS SAFE. GOOD WORK."; }
 }
 interactButton.addEventListener("click",interact);
 addEventListener("keydown",e=>{if(e.code==="KeyE"&&interactButton.classList.contains("visible"))interact();});
