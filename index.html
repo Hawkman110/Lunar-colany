@@ -227,12 +227,10 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.04); elapsed+=dt;
  const inputLen=Math.hypot(joyX,joyY);
  if(inputLen>.08){
-   // Move relative to the camera/player facing direction, not fixed world axes.
-   const forward=new THREE.Vector3();
-   camera.getWorldDirection(forward);
-   forward.y=0;
-   forward.normalize();
-   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+   // Move in the player's local facing directions. Strafing does not rotate the player.
+   const yaw=player.rotation.y;
+   const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
    const move=new THREE.Vector3()
      .addScaledVector(right,joyX)
      .addScaledVector(forward,-joyY);
@@ -241,8 +239,6 @@ function animate(){
    player.position.addScaledVector(move,speed*dt*Math.min(inputLen,1));
    player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);
    player.position.z=THREE.MathUtils.clamp(player.position.z,-43,43);
-   const angle=Math.atan2(-move.x,-move.z);
-   player.rotation.y=THREE.MathUtils.lerp(player.rotation.y,angle,Math.min(1,dt*9));
    if(elapsed>5) intro.style.opacity='0';
  }
  // camera follows behind the astronaut, no camera input
