@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand"><b>LUNAR</b>EXPLORATION ZONE · 01</div><div id="help">WASD / ARROWS TO MOVE<br>DRAG THE JOYSTICK ON MOBILE</div><div id="joystick"><div id="stick"></div></div><div id="message">THE QUIET SIDE OF THE MOON</div></div>
+<div id="hud"><div id="brand"><b>LUNAR</b>EXPLORATION ZONE · 01</div><div id="help">WASD / ARROWS TO MOVE<br>LEFT STICK MOVE · DRAG RIGHT SIDE TO LOOK</div><div id="joystick"><div id="stick"></div></div><div id="message">FIRST-PERSON EXPLORATION</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -76,66 +76,32 @@ const boulderMats=[mat(0x777982),mat(0x5e626c),mat(0x929097)];
 for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
 for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
 
-// Astronaut built from articulated pieces with pivot joints for a readable walk cycle.
-const player=new THREE.Group();scene.add(player);
-const suitMat=new THREE.MeshStandardMaterial({color:0xd8dce0,roughness:.72,metalness:.05});
-const fabricMat=mat(0x596574,.92),darkMat=mat(0x222d3a,.5),goldMat=mat(0xc68c45,.42,.55);
-const visorMat=new THREE.MeshPhysicalMaterial({color:0x132b40,metalness:.78,roughness:.16,clearcoat:1,clearcoatRoughness:.08});
-const glowMat=new THREE.MeshStandardMaterial({color:0x83d8ed,emissive:0x2385a6,emissiveIntensity:2.2,roughness:.3});
-function part(parent,geo,material,pos,scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-part(player,new THREE.SphereGeometry(.48,24,20),suitMat,[0,1.18,0],[.72,1.05,.52]);
-part(player,new THREE.BoxGeometry(.62,.74,.28),fabricMat,[0,1.17,.48]);
-part(player,new THREE.BoxGeometry(.48,.5,.12),suitMat,[0,1.2,-.39]);
-const helmet=part(player,new THREE.SphereGeometry(.43,32,24),suitMat,[0,2.12,-.12]);
-part(player,new THREE.SphereGeometry(.345,32,24),visorMat,[0,2.14,-.39],[1,.83,.62]);
-part(player,new THREE.TorusGeometry(.36,.035,8,32),goldMat,[0,2.13,-.27],[1,.88,1]);
-part(player,new THREE.BoxGeometry(.23,.14,.045),glowMat,[0,1.35,-.47]);
-part(player,new THREE.BoxGeometry(.12,.10,.035),goldMat,[-.2,1.05,-.46]);
-part(player,new THREE.BoxGeometry(.12,.10,.035),goldMat,[.2,1.05,-.46]);
-// Backpack details and shoulder patches.
-part(player,new THREE.BoxGeometry(.46,.46,.12),darkMat,[0,1.35,.66]);
-part(player,new THREE.BoxGeometry(.22,.18,.035),goldMat,[0,1.55,.73]);
-part(player,new THREE.BoxGeometry(.13,.22,.04),glowMat,[0,1.2,.73]);
-for(const side of [-1,1]){part(player,new THREE.SphereGeometry(.19,16,12),goldMat,[side*.43,1.73,-.04],[1,.75,.8]);part(player,new THREE.BoxGeometry(.12,.2,.035),glowMat,[side*.44,1.72,-.26]);}
+// Invisible first-person movement anchor. No player mesh is rendered.
+const player=new THREE.Object3D();
+scene.add(player);
 
-// Limb pivots are positioned at the joints, so animation bends naturally.
-const legs=[],arms=[];
-for(const side of [-1,1]){
- const hip=new THREE.Group();hip.position.set(side*.22,.72,0);player.add(hip);
- part(hip,new THREE.CapsuleGeometry(.145,.48,5,12),suitMat,[0,-.32,0]);
- part(hip,new THREE.BoxGeometry(.29,.13,.43),darkMat,[0,-.61,-.07]);
- part(hip,new THREE.BoxGeometry(.3,.14,.44),suitMat,[0,-.64,-.08]);
- part(hip,new THREE.BoxGeometry(.18,.055,.12),goldMat,[0,-.71,-.22]);legs.push(hip);
- const shoulder=new THREE.Group();shoulder.position.set(side*.48,1.72,-.02);player.add(shoulder);
- part(shoulder,new THREE.CapsuleGeometry(.13,.48,5,12),suitMat,[0,-.29,0]);
- part(shoulder,new THREE.SphereGeometry(.15,14,12),fabricMat,[0,-.56,-.01]);
- part(shoulder,new THREE.BoxGeometry(.2,.12,.22),goldMat,[0,-.13,-.01]);
- arms.push(shoulder);
-}
-// Small antenna and suit side canisters.
-part(player,new THREE.CylinderGeometry(.025,.035,.25,8),goldMat,[.29,2.48,.05]);
-part(player,new THREE.SphereGeometry(.06,12,8),glowMat,[.29,2.62,.05]);
-for(const side of [-1,1]){part(player,new THREE.CylinderGeometry(.09,.09,.48,12),fabricMat,[side*.42,1.15,.43],[1,1,1]);}
-
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyX=0,joyY=0,active=false,pointerId=null;
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
+let joyX=0,joyY=0,active=false,pointerId=null,yaw=0,pitch=-.08;
 function updateJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=(r.width-48)/2,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max;}joyX=dx/max;joyY=dy/max;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
 function releaseJoy(){active=false;pointerId=null;joyX=0;joyY=0;stick.style.transform='translate(0px,0px)';}
 joy.addEventListener('pointerdown',e=>{active=true;pointerId=e.pointerId;joy.setPointerCapture(pointerId);updateJoy(e);});
 joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)updateJoy(e);});joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();releaseJoy();});
-
-const worldForward=new THREE.Vector3(0,0,-1),worldRight=new THREE.Vector3(1,0,0),move=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3();
-const cameraOffset=new THREE.Vector3(0,19,15.5);let walkTime=0;
+let lookPointer=null,lastLookX=0,lastLookY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}else if(e.clientX>innerWidth*.42){lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.003,-1.15,.75);});
+function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
+const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
 let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
-move.set(0,0,0).addScaledVector(worldRight,x).addScaledVector(worldForward,y);const input=move.length();const moving=input>.08;
-if(moving){if(input>1)move.normalize();const speed=5.8;player.position.addScaledVector(move,speed*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);
-const angle=Math.atan2(-move.x,-move.z);let d=THREE.MathUtils.euclideanModulo(angle-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;player.rotation.y+=d*(1-Math.exp(-dt*9));}
-walkTime+=dt*(moving?10:2.2);const gait=moving?1:0;
-for(let i=0;i<2;i++){const phase=walkTime+(i===0?0:Math.PI);legs[i].rotation.x=Math.sin(phase)*.58*gait;arms[i].rotation.x=-Math.sin(phase)*.43*gait;arms[i].rotation.z=(i===0?-.08:.08)+Math.sin(phase)*.045*gait;}
-player.position.y=terrainHeight(player.position.x,player.position.z)-.18+(moving?Math.abs(Math.sin(walkTime*2))*.045:Math.sin(walkTime)*.012);player.rotation.z=moving?Math.sin(walkTime)*.018:0;
-camera.position.copy(player.position).add(cameraOffset);cameraTarget.set(player.position.x,.9,player.position.z);camera.lookAt(cameraTarget);
+forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
+move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
+if(input>.08){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);}
+player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
+camera.position.set(player.position.x,player.position.y+1.68,player.position.z);
+const cp=Math.cos(pitch);cameraTarget.set(camera.position.x-Math.sin(yaw)*cp,camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*cp);camera.lookAt(cameraTarget);
 stars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
