@@ -43,7 +43,7 @@
 </div>
 <div id="inventory" class="panel">
  <button id="closeInv">×</button><h2>Pack</h2><div class="sub">WHAT YOU CARRY</div><div id="itemGrid" class="items"></div>
- <div class="actions"><button id="campBtn" class="ui-btn">CRAFT CAMPFIRE · 5 WOOD / 3 STONE</button></div>
+ <div class="actions"><button id="hatchetBtn" class="ui-btn">HATCHET · 4 WOOD / 2 SCRAP</button><button id="pickaxeBtn" class="ui-btn">PICKAXE · 3 WOOD / 3 STONE / 2 SCRAP</button></div><div class="actions"><button id="spearBtn" class="ui-btn">SPEAR · 3 WOOD / 1 SCRAP</button><button id="campBtn" class="ui-btn">CAMPFIRE · 5 WOOD / 3 STONE</button></div>
  <div class="actions"><button id="saveBtn" class="ui-btn">SAVE GAME</button><button id="resetBtn" class="ui-btn">NEW RUN</button></div>
 </div>
 <script>
@@ -57,8 +57,8 @@ addEventListener('resize',resize);resize();
 const TILE=64, WORLD=2600, seed=73191;
 function rand(n){let x=Math.sin(n*127.1+seed*311.7)*43758.5453;return x-Math.floor(x)}
 const player={x:WORLD/2,y:WORLD/2,r:12,speed:158,health:100,hunger:100,stamina:100};
-const inventory={wood:0,stone:0,berries:0,scrap:0,food:0};
-const labels={wood:'Weathered timber',stone:'Rubble stone',berries:'Wild berries',scrap:'Salvaged metal',food:'Canned food'};
+const inventory={wood:0,stone:0,berries:0,scrap:0,food:0,hatchet:0,pickaxe:0,spear:0};
+const labels={wood:'Weathered timber',stone:'Rubble stone',berries:'Wild berries',scrap:'Salvaged metal',food:'Canned food',hatchet:'Crude timber hatchet',pickaxe:'Stone-headed mining tool',spear:'Sharpened hunting spear'};
 const objects=[];
 const types=['tree','tree','tree','rock','berry','scrap','stump','wreck','crate','car'];
 for(let i=0;i<210;i++){
@@ -71,7 +71,7 @@ for(let i=0;i<210;i++){
 for(let i=0;i<34;i++){let x=rand(i+2500)*WORLD,y=rand(i+2700)*WORLD;objects.push({id:500+i,type:'debris',x,y,r:12,amount:1,dead:false})}
 for(let i=0;i<9;i++){let a=rand(i+3100)*Math.PI*2,rad=180+rand(i+3300)*900;objects.push({id:700+i,type:'crate',x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,r:17,amount:1,dead:false})}
 for(let i=0;i<15;i++){let a=rand(i+3500)*Math.PI*2,rad=150+rand(i+3700)*1050;objects.push({id:800+i,type:'car',x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,r:25,amount:1,dead:false})}
-const enemies=[];
+const waters=[];for(let i=0;i<9;i++){const a=rand(i+6100)*6.283,rad=260+rand(i+6300)*930,x=WORLD/2+Math.cos(a)*rad,y=WORLD/2+Math.sin(a)*rad,rx=105+rand(i+6500)*105,ry=65+rand(i+6700)*85,points=[];for(let j=0;j<18;j++){const ang=j/18*6.283,q=.82+rand(i*31+j+6900)*.32;points.push({x:Math.cos(ang)*rx*q,y:Math.sin(ang)*ry*q})}waters.push({id:i,x,y,rx,ry,points})}const enemies=[];
 for(let i=0;i<12;i++){let a=rand(i+4100)*Math.PI*2,rad=250+rand(i+4300)*950;enemies.push({id:i,x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,hp:36,speed:36+rand(i+4500)*12,attack:0,alert:false,dead:false})}
 const ruins=[];
 for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.25,rad=310+(i%3)*85;ruins.push({x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,w:70+rand(i+4900)*34,h:54+rand(i+5100)*30,rot:(rand(i+5300)-.5)*.2,kind:i%3})}
@@ -90,19 +90,22 @@ function closest(){let best=null,bd=78;for(const o of objects){if(o.dead||o.amou
 function objectName(o){return o.hp!==undefined?'Feral hound':({tree:'Fallen tree',rock:'Rubble pile',berry:'Berry bush',scrap:'Scrap heap',stump:'Old stump',wreck:'Wreckage',debris:'Loose debris',crate:'Supply crate',car:'Abandoned vehicle'})[o.type]||'Supplies'}
 function actionName(o){return o.hp!==undefined?'Fight off hound':({tree:'Collect timber',rock:'Gather stone',berry:'Pick berries',scrap:'Salvage metal',stump:'Search stump',wreck:'Search wreckage',debris:'Search debris',crate:'Open supply crate',car:'Search vehicle'})[o.type]||'Search'}
 function interact(){if(inventoryOpen)return;if(!near){say('Nothing close enough to interact with.');return}
- if(near.hp!==undefined){near.hp-=18;near.alert=true;say('You strike the feral hound.');if(near.hp<=0){near.dead=true;inventory.food+=1;if(Math.random()<.55)inventory.scrap++;say('The hound is down. You salvage something useful.')}updateUI();return}
+ if(near.hp!==undefined){near.hp-=inventory.spear?30:18;near.alert=true;say('You strike the feral hound.');if(near.hp<=0){near.dead=true;inventory.food+=1;if(Math.random()<.55)inventory.scrap++;say('The hound is down. You salvage something useful.')}updateUI();return}
  if(near.type==='crate'||near.type==='car'){const roll=rand(near.id+Math.floor(time)+day*31);const loot=near.type==='crate'?(roll<.3?'food':roll<.62?'scrap':roll<.82?'berries':'wood'):(roll<.38?'scrap':roll<.62?'food':roll<.82?'stone':'wood');const amount=loot==='food'?1:2;inventory[loot]+=amount;near.dead=true;say('Found '+amount+' '+loot+'.');updateUI();save();return}
  const rewards={tree:['wood',1],rock:['stone',1],berry:['berries',1],scrap:['scrap',1],stump:['wood',1],wreck:['scrap',1],debris:['scrap',1]};
- const [item,n]=rewards[near.type]||['scrap',1];inventory[item]+=n;near.amount--;if(near.amount<=0)near.dead=true;
+ if(near.type==='tree'&&!inventory.hatchet){say('You need a hatchet to harvest timber.');return}if(near.type==='rock'&&!inventory.pickaxe){say('You need a pickaxe to break stone.');return}const [item,n]=rewards[near.type]||['scrap',1];inventory[item]+=n;near.amount--;if(near.amount<=0)near.dead=true;
  say('+'+n+' '+item+'.');updateUI();if(Math.random()<.14)save();
 }
 function eat(){if(inventory.berries>0){inventory.berries--;player.hunger=Math.min(100,player.hunger+17);say('You eat a handful of berries.');}else if(inventory.food>0){inventory.food--;player.hunger=Math.min(100,player.hunger+42);say('Canned food. Not bad.');}else{say('No food in your pack.');}updateUI()}
+function craftTool(tool){const recipes={hatchet:{wood:4,scrap:2},pickaxe:{wood:3,stone:3,scrap:2},spear:{wood:3,scrap:1}},r=recipes[tool];if(inventory[tool]){say('You already have a '+tool+'.');return}for(const k in r)if(inventory[k]<r[k]){say('Not enough materials to craft that.');return}for(const k in r)inventory[k]-=r[k];inventory[tool]=1;say('Crafted: '+tool+'.');updateUI();save()}
 function craftFire(){if(inventory.wood<5||inventory.stone<3){say('You need 5 timber and 3 stone.');return}inventory.wood-=5;inventory.stone-=3;fires.push({x:player.x+Math.cos(Math.random()*6.28)*35,y:player.y+Math.sin(Math.random()*6.28)*35});say('Campfire crafted. Night feels a little less close.');updateUI();save()}
 function updateUI(){
  for(const [k,v] of [['health',player.health],['hunger',player.hunger],['stamina',player.stamina]]){$(k+'Fill').style.width=Math.max(0,v)+'%';$(k+'Num').textContent=Math.ceil(v)}
  $('clock').textContent='DAY '+String(day).padStart(2,'0')+' · '+String(Math.floor(time/60)%24).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0');
  $('itemGrid').innerHTML=Object.keys(inventory).map(k=>'<div class="item">'+k.toUpperCase()+' <b style="float:right">'+inventory[k]+'</b><small>'+labels[k]+'</small></div>').join('');
 }
+function pointInWater(x,y){for(const l of waters){const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry;if(dx*dx+dy*dy<.78)return true}return false}
+function drawWater(){for(const l of waters){const p=screen(l);if(p.x<-l.rx-40||p.x>W+l.rx+40||p.y<-l.ry-40||p.y>H+l.ry+40)continue;ctx.save();ctx.translate(p.x,p.y);ctx.beginPath();l.points.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fillStyle='#202f30';ctx.fill();ctx.strokeStyle='#718078';ctx.lineWidth=5;ctx.stroke();ctx.clip();const g=ctx.createLinearGradient(-l.rx,-l.ry,l.rx,l.ry);g.addColorStop(0,'#405c5a');g.addColorStop(.5,'#294446');g.addColorStop(1,'#1d3337');ctx.fillStyle=g;ctx.fillRect(-l.rx-10,-l.ry-10,l.rx*2+20,l.ry*2+20);ctx.strokeStyle='#a9bdbd55';ctx.lineWidth=2;for(let j=-2;j<=2;j++){const yy=j*l.ry*.29+Math.sin(performance.now()/1700+l.id)*4;ctx.beginPath();ctx.moveTo(-l.rx*.55,yy);ctx.quadraticCurveTo(0,yy-5,l.rx*.55,yy+2);ctx.stroke()}ctx.restore()}}
 function drawGround(){
  ctx.fillStyle='#343c30';ctx.fillRect(0,0,W,H);
  const left=cam.x-W/2,top=cam.y-H/2;
@@ -113,6 +116,7 @@ function drawGround(){
   ctx.fillStyle=palette[n>.72?0:n>.35?1:2];ctx.fillRect(x,y,TILE+1,TILE+1);
   if(n>.77){ctx.strokeStyle='#a59a7a22';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+9,y+45);ctx.lineTo(x+22,y+35);ctx.lineTo(x+30,y+46);ctx.stroke()}
  }
+ drawWater();
  // Faint, broken road leading out from the starting area.
  ctx.save();ctx.strokeStyle='#242923';ctx.lineWidth=34;ctx.lineCap='round';ctx.setLineDash([70,28]);ctx.beginPath();ctx.moveTo(W/2-(cam.x-WORLD/2),H/2-(cam.y-WORLD/2));ctx.lineTo(W/2-(cam.x-WORLD/2)+620,H/2-(cam.y-WORLD/2)+110);ctx.stroke();
  ctx.strokeStyle='#77705d33';ctx.lineWidth=2;ctx.setLineDash([18,35]);ctx.beginPath();ctx.moveTo(W/2-(cam.x-WORLD/2),H/2-(cam.y-WORLD/2));ctx.lineTo(W/2-(cam.x-WORLD/2)+620,H/2-(cam.y-WORLD/2)+110);ctx.stroke();ctx.restore();
@@ -138,7 +142,7 @@ function drawLighting(){
  for(const f of fires){let p=screen(f),g=ctx.createRadialGradient(p.x,p.y,3,p.x,p.y,125);g.addColorStop(0,'rgba(222,151,76,.25)');g.addColorStop(1,'rgba(222,151,76,0)');ctx.fillStyle=g;ctx.fillRect(p.x-125,p.y-125,250,250)}
 }
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;time+=dt*2.1;if(time>=1440){time-=1440;day++;say('Day '+day+'. Another one survived.');save()}
- const len=Math.hypot(moveX,moveY);let vx=0,vy=0;if(len>.08){vx=moveX/Math.max(1,len);vy=moveY/Math.max(1,len);const speed=player.speed*(player.stamina<8?.72:1);let nx=player.x+vx*speed*dt,ny=player.y+vy*speed*dt;nx=Math.max(22,Math.min(WORLD-22,nx));ny=Math.max(22,Math.min(WORLD-22,ny));let blocked=false;for(const o of objects){if(o.dead||o.type!=='tree'&&o.type!=='rock')continue;if(Math.hypot(nx-o.x,ny-o.y)<o.r+10){blocked=true;break}}if(!blocked){player.x=nx;player.y=ny}}
+ const len=Math.hypot(moveX,moveY);let vx=0,vy=0;if(len>.08){vx=moveX/Math.max(1,len);vy=moveY/Math.max(1,len);const speed=player.speed*(player.stamina<8?.72:1);let nx=player.x+vx*speed*dt,ny=player.y+vy*speed*dt;nx=Math.max(22,Math.min(WORLD-22,nx));ny=Math.max(22,Math.min(WORLD-22,ny));let blocked=false;for(const o of objects){if(o.dead||o.type!=='tree'&&o.type!=='rock')continue;if(Math.hypot(nx-o.x,ny-o.y)<o.r+10){blocked=true;break}}if(!pointInWater(nx,ny)&&!blocked){player.x=nx;player.y=ny}}
  player.hunger=Math.max(0,player.hunger-dt*.22);player.stamina=Math.min(100,player.stamina+dt*8);if(player.hunger<=0)player.health=Math.max(0,player.health-dt*1.7);if(player.health<=0){player.health=0;moveX=0;moveY=0;$('objective').innerHTML='<b>YOU COLLAPSED</b>Your supplies and strength ran out. Start a new run to try again.'}
  cam.x+=(player.x-cam.x)*Math.min(1,dt*7);cam.y+=(player.y-cam.y)*Math.min(1,dt*7);
  for(const e of enemies){if(e.dead)continue;const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(d<205){e.alert=true;const step=e.speed*dt;e.x+=dx/Math.max(1,d)*step;e.y+=dy/Math.max(1,d)*step}if(d<23){e.attack-=dt;if(e.attack<=0){player.health=Math.max(0,player.health-7);e.attack=1.35;say('A feral hound bites you!');updateUI()}}}
@@ -158,7 +162,7 @@ function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;
 stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
 $('actBtn').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('eatBtn').addEventListener('pointerdown',e=>{e.preventDefault();eat()});
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').classList.toggle('open',inventoryOpen);if(inventoryOpen)setMove(0,0)}
-$('bagBtn').addEventListener('click',toggleInventory);$('closeInv').addEventListener('click',toggleInventory);$('campBtn').addEventListener('click',craftFire);$('saveBtn').addEventListener('click',save);$('resetBtn').addEventListener('click',newRun);
+$('bagBtn').addEventListener('click',toggleInventory);$('closeInv').addEventListener('click',toggleInventory);$('campBtn').addEventListener('click',craftFire);$('hatchetBtn').addEventListener('click',()=>craftTool('hatchet'));$('pickaxeBtn').addEventListener('click',()=>craftTool('pickaxe'));$('spearBtn').addEventListener('click',()=>craftTool('spear'));$('saveBtn').addEventListener('click',save);$('resetBtn').addEventListener('click',newRun);
 addEventListener('pagehide',()=>{try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires}))}catch(e){}});
 updateUI();requestAnimationFrame(frame);
 })();
