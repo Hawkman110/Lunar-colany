@@ -2,246 +2,134 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#171a20">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
 <title>LUNAR — Colony 01</title>
 <style>
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0;width:100%;height:100%;overflow:hidden;background:#171a20;color:#f1f3f5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none; }
-  canvas { display:block; }
-  #hud { position:fixed;inset:0;pointer-events:none; }
-  #brand { position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:11px;letter-spacing:.2em;color:#c4c9d0;text-shadow:0 2px 8px #000; }
-  #brand b { display:block;font-size:19px;letter-spacing:.28em;color:#fff; }
-  #help { position:absolute;right:20px;top:max(22px,env(safe-area-inset-top));font-size:10px;letter-spacing:.12em;line-height:1.7;text-align:right;color:#d2d6dc;text-shadow:0 2px 8px #000; }
-  #joystick { position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid #ffffff66;background:#dce5f018;box-shadow:inset 0 0 28px #fff1;pointer-events:auto;touch-action:none; }
-  #stick { position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#eaf0f077;border:1px solid #ffffffaa;box-shadow:0 3px 18px #0009; }
-  #message { position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 12px;border:1px solid #ffffff24;border-radius:7px;background:#111820aa;color:#d7dce2;font-size:10px;letter-spacing:.1em;white-space:nowrap; }
-  @media (min-width:700px) { #joystick{width:136px;height:136px;left:30px;bottom:30px} #stick{left:43px;top:43px} }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#f4f5f7;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}#brand{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;font-size:10px;letter-spacing:.22em;color:#c7d1df;text-shadow:0 2px 12px #000}#brand b{display:block;font-size:21px;letter-spacing:.3em;color:white}#help{position:absolute;right:20px;top:max(22px,env(safe-area-inset-top));font-size:10px;letter-spacing:.12em;line-height:1.8;text-align:right;color:#d5dfed;text-shadow:0 2px 12px #000}
+#joystick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1px solid #d9e7ff66;background:#b7d2f018;box-shadow:inset 0 0 32px #cce0ff18;pointer-events:auto;touch-action:none}#stick{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#eaf2ff88;border:1px solid #fff;box-shadow:0 4px 20px #000b}
+#message{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border:1px solid #dce8ff35;border-radius:5px;background:#091321b8;color:#e2eaf5;font-size:10px;letter-spacing:.16em;white-space:nowrap;backdrop-filter:blur(8px)}
+@media(min-width:700px){#joystick{width:136px;height:136px;left:30px;bottom:30px}#stick{left:43px;top:43px}}
 </style>
 </head>
 <body>
-<div id="hud">
-  <div id="brand"><b>LUNAR</b>MOON SURFACE · 01</div>
-  <div id="help">WASD / ARROWS TO MOVE<br>DRAG THE JOYSTICK ON MOBILE</div>
-  <div id="joystick"><div id="stick"></div></div>
-  <div id="message">EXPLORE THE SURFACE</div>
-</div>
+<div id="hud"><div id="brand"><b>LUNAR</b>EXPLORATION ZONE · 01</div><div id="help">WASD / ARROWS TO MOVE<br>DRAG THE JOYSTICK ON MOBILE</div><div id="joystick"><div id="stick"></div></div><div id="message">THE QUIET SIDE OF THE MOON</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x171a20);
-scene.fog = new THREE.Fog(0x171a20, 48, 125);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080d18);
+scene.fog=new THREE.FogExp2(0x111a2a,.009);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,260);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 
-const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 220);
-const cameraOffset = new THREE.Vector3(0, 22, 15);
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xa9c8f5,0x37313a,1.25));
+const sun=new THREE.DirectionalLight(0xffd9a4,3.3);sun.position.set(-42,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x789bd0,.65);fill.position.set(25,18,-30);scene.add(fill);
 
-scene.add(new THREE.HemisphereLight(0xdce5f4, 0x49464a, 2.0));
-const sun = new THREE.DirectionalLight(0xffe8c9, 2.5);
-sun.position.set(-35, 55, 25);
-scene.add(sun);
+const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const groundMat=mat(0x777b84,1);
+const groundGeo=new THREE.PlaneGeometry(220,220,180,180);
+const p=groundGeo.attributes.position;
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);const h=Math.sin(x*.075)*Math.cos(z*.09)*.38+Math.sin((x+z)*.19)*.12+Math.sin(x*.31+z*.17)*.035;p.setZ(i,h);}
+groundGeo.computeVertexNormals();const ground=new THREE.Mesh(groundGeo,groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
 
-const material = (color, roughness=1) => new THREE.MeshStandardMaterial({ color, roughness });
-const groundMat = material(0x77777a);
-const groundGeo = new THREE.PlaneGeometry(180, 180, 110, 110);
-const vertices = groundGeo.attributes.position;
-for (let i=0; i<vertices.count; i++) {
-  const x=vertices.getX(i), z=vertices.getY(i);
-  const height = Math.sin(x*.12)*Math.cos(z*.14)*.22 + Math.sin((x+z)*.31)*.08;
-  vertices.setZ(i,height);
-}
-groundGeo.computeVertexNormals();
-const ground = new THREE.Mesh(groundGeo,groundMat);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.12;
-scene.add(ground);
+// Star field and distant Earth.
+const starPositions=[];for(let i=0;i<1100;i++){const a=Math.random()*Math.PI*2;const y=.12+Math.random()*.88;const r=155+Math.random()*45;starPositions.push(Math.cos(a)*r,y*r,Math.sin(a)*r);}
+const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdce8ff,size:.48,sizeAttenuation:true,transparent:true,opacity:.82}));scene.add(stars);
+const earth=new THREE.Group();earth.position.set(-68,52,-115);scene.add(earth);
+const earthMesh=new THREE.Mesh(new THREE.SphereGeometry(9,48,32),new THREE.MeshStandardMaterial({color:0x326da8,roughness:1,emissive:0x102b48,emissiveIntensity:.4}));earth.add(earthMesh);
+const earthCloud=new THREE.Mesh(new THREE.SphereGeometry(9.12,40,28),new THREE.MeshBasicMaterial({color:0xa9d9ef,transparent:true,opacity:.12,wireframe:true}));earth.add(earthCloud);
+const glow=new THREE.Mesh(new THREE.SphereGeometry(9.7,32,24),new THREE.MeshBasicMaterial({color:0x5e9dd0,transparent:true,opacity:.10,side:THREE.BackSide}));earth.add(glow);
 
-// Distant low hills make the horizon feel like a broad lunar basin.
-const horizonMat = material(0x55565a);
-for (let i=0;i<26;i++) {
-  const angle=i/26*Math.PI*2;
-  const radius=68+(i%4)*5;
-  const rock=new THREE.Mesh(
-    new THREE.DodecahedronGeometry(7+(i%5)*2,1),
-    horizonMat
-  );
-  rock.position.set(Math.cos(angle)*radius,1.5,Math.sin(angle)*radius);
-  rock.scale.set(1.8,.55,1.0);
-  rock.rotation.y=angle;
-  scene.add(rock);
-}
+// Rocky horizon silhouettes.
+const ridgeMats=[mat(0x454b58),mat(0x555965),mat(0x62636a)];
+for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=83+(i%5)*4,h=8+(i%7)*2.5;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,2),ridgeMats[i%3]);m.position.set(Math.cos(a)*r,h*.28,Math.sin(a)*r);m.scale.set(8+(i%4)*3,h,7+(i%3)*3);m.rotation.set(i*.17,i*.63,i*.11);m.receiveShadow=true;scene.add(m);}
 
-// Scattered shallow crater rims and dark crater floors.
-const craterRimMat=material(0x626267);
-const craterFloorMat=material(0x55555a);
-for(let i=0;i<34;i++){
-  const angle=i*2.399;
-  const radius=9+(i%7)*7;
-  const x=Math.cos(angle)*radius;
-  const z=Math.sin(angle)*radius;
-  const size=1.1+(i%4)*.55;
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(size*1.15,24),craterFloorMat);
-  floor.rotation.x=-Math.PI/2;
-  floor.position.set(x,-.025,z);
-  scene.add(floor);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(size,.18+(i%3)*.07,6,28),craterRimMat);
-  rim.rotation.x=Math.PI/2;
-  rim.position.set(x,.015,z);
-  rim.scale.set(1.2,1,.82);
-  scene.add(rim);
-}
+// Craters: recessed dark bowls with raised irregular rims.
+const rimMat=mat(0x96949a),innerMat=mat(0x555963),shadowMat=mat(0x3c414c);
+for(let i=0;i<43;i++){const a=i*2.399,r=10+(i%8)*7.2,x=Math.cos(a)*r,z=Math.sin(a)*r,s=1.2+(i%5)*.48;
+const bowl=new THREE.Mesh(new THREE.CircleGeometry(s*1.28,32),innerMat);bowl.rotation.x=-Math.PI/2;bowl.position.set(x,-.115,z);scene.add(bowl);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(s,.20+(i%3)*.06,8,40),rimMat);rim.rotation.x=Math.PI/2;rim.position.set(x,-.045,z);rim.scale.set(1.25,1,.88);rim.castShadow=true;rim.receiveShadow=true;scene.add(rim);
+const shade=new THREE.Mesh(new THREE.CircleGeometry(s*.76,28),shadowMat);shade.rotation.x=-Math.PI/2;shade.position.set(x+s*.16,-.108,z+s*.1);scene.add(shade);}
 
-// Small stones and larger angular boulders.
-const rockMats=[material(0x77777b),material(0x68696d),material(0x858489),material(0x5e6065)];
-for(let i=0;i<155;i++){
-  const angle=i*2.137;
-  const radius=5+(i%19)*2.65;
-  const x=Math.cos(angle)*radius+(Math.sin(i*4.1)*2);
-  const z=Math.sin(angle)*radius+(Math.cos(i*2.7)*2);
-  const size=.18+(i%7)*.105;
-  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),rockMats[i%rockMats.length]);
-  rock.position.set(x,size*.55,z);
-  rock.rotation.set(i*.7,i*1.13,i*.37);
-  rock.scale.set(1+(i%3)*.22,.65+(i%4)*.13,.8+(i%2)*.25);
-  scene.add(rock);
-}
-for(let i=0;i<24;i++){
-  const angle=i*2.4;
-  const radius=13+(i%6)*8;
-  const size=1.0+(i%4)*.45;
-  const boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(size,1),rockMats[(i+1)%rockMats.length]);
-  boulder.position.set(Math.cos(angle)*radius,size*.65,Math.sin(angle)*radius);
-  boulder.rotation.set(i*.4,i*1.7,i*.3);
-  boulder.scale.set(1.3,.85,1.05);
-  scene.add(boulder);
-}
+// Instanced stones keep the richer ground affordable on phones.
+const stoneMats=[mat(0x85838a),mat(0x666b75),mat(0xaaa3a0),mat(0x575e68)];
+const stoneGeo=new THREE.DodecahedronGeometry(1,0);
+for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],150);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<600;i++){if(i%4!==k)continue;const a=i*2.137,r=5+(i%29)*2.2;dummy.position.set(Math.cos(a)*r,.10,Math.sin(a)*r);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
 
-// Simple astronaut, intentionally readable from the overhead camera.
-const player=new THREE.Group();
-scene.add(player);
-const suit=material(0xd8dce0,.85);
-const shadowSuit=material(0x777f89,.9);
-const visor=new THREE.MeshStandardMaterial({color:0x182b3a,metalness:.55,roughness:.2});
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.78,5,10),suit);
-body.position.y=.95;
-player.add(body);
-const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,18,14),suit);
-helmet.position.set(0,1.72,-.12);
-player.add(helmet);
-const face=new THREE.Mesh(new THREE.SphereGeometry(.34,18,12,0,Math.PI*2,0,Math.PI*.58),visor);
-face.position.set(0,1.75,-.34);
-face.rotation.x=-.15;
-player.add(face);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.62,.78,.34),shadowSuit);
-pack.position.set(0,.98,.48);
-player.add(pack);
-const chestLight=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.035),material(0x70bfc1,.45));
-chestLight.position.set(0,1.12,-.42);
-player.add(chestLight);
+// Larger fractured boulders with small companion stones.
+const boulderMats=[mat(0x777982),mat(0x5e626c),mat(0x929097)];
+for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);b.position.set(Math.cos(a)*r,s*.58,Math.sin(a)*r);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);peb.position.set(b.position.x+Math.sin(a+j*2)*s*1.5,s*.12,b.position.z+Math.cos(a+j*2)*s*1.5);peb.castShadow=true;scene.add(peb);}}
+
+// Astronaut built from articulated pieces with pivot joints for a readable walk cycle.
+const player=new THREE.Group();scene.add(player);
+const suitMat=new THREE.MeshStandardMaterial({color:0xd8dce0,roughness:.72,metalness:.05});
+const fabricMat=mat(0x596574,.92),darkMat=mat(0x222d3a,.5),goldMat=mat(0xc68c45,.42,.55);
+const visorMat=new THREE.MeshPhysicalMaterial({color:0x132b40,metalness:.78,roughness:.16,clearcoat:1,clearcoatRoughness:.08});
+const glowMat=new THREE.MeshStandardMaterial({color:0x83d8ed,emissive:0x2385a6,emissiveIntensity:2.2,roughness:.3});
+function part(parent,geo,material,pos,scale){const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+part(player,new THREE.SphereGeometry(.48,24,20),suitMat,[0,1.18,0],[.72,1.05,.52]);
+part(player,new THREE.BoxGeometry(.62,.74,.28),fabricMat,[0,1.17,.48]);
+part(player,new THREE.BoxGeometry(.48,.5,.12),suitMat,[0,1.2,-.39]);
+const helmet=part(player,new THREE.SphereGeometry(.43,32,24),suitMat,[0,2.12,-.12]);
+part(player,new THREE.SphereGeometry(.345,32,24),visorMat,[0,2.14,-.39],[1,.83,.62]);
+part(player,new THREE.TorusGeometry(.36,.035,8,32),goldMat,[0,2.13,-.27],[1,.88,1]);
+part(player,new THREE.BoxGeometry(.23,.14,.045),glowMat,[0,1.35,-.47]);
+part(player,new THREE.BoxGeometry(.12,.10,.035),goldMat,[-.2,1.05,-.46]);
+part(player,new THREE.BoxGeometry(.12,.10,.035),goldMat,[.2,1.05,-.46]);
+// Backpack details and shoulder patches.
+part(player,new THREE.BoxGeometry(.46,.46,.12),darkMat,[0,1.35,.66]);
+part(player,new THREE.BoxGeometry(.22,.18,.035),goldMat,[0,1.55,.73]);
+part(player,new THREE.BoxGeometry(.13,.22,.04),glowMat,[0,1.2,.73]);
+for(const side of [-1,1]){part(player,new THREE.SphereGeometry(.19,16,12),goldMat,[side*.43,1.73,-.04],[1,.75,.8]);part(player,new THREE.BoxGeometry(.12,.2,.035),glowMat,[side*.44,1.72,-.26]);}
+
+// Limb pivots are positioned at the joints, so animation bends naturally.
+const legs=[],arms=[];
 for(const side of [-1,1]){
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.43,4,8),shadowSuit);
-  leg.position.set(side*.2,.35,.02);
-  player.add(leg);
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),suit);
-  arm.position.set(side*.52,1.02,-.02);
-  arm.rotation.z=-side*.18;
-  player.add(arm);
+ const hip=new THREE.Group();hip.position.set(side*.22,.72,0);player.add(hip);
+ part(hip,new THREE.CapsuleGeometry(.145,.48,5,12),suitMat,[0,-.32,0]);
+ part(hip,new THREE.BoxGeometry(.29,.13,.43),darkMat,[0,-.61,-.07]);
+ part(hip,new THREE.BoxGeometry(.3,.14,.44),suitMat,[0,-.64,-.08]);
+ part(hip,new THREE.BoxGeometry(.18,.055,.12),goldMat,[0,-.71,-.22]);legs.push(hip);
+ const shoulder=new THREE.Group();shoulder.position.set(side*.48,1.72,-.02);player.add(shoulder);
+ part(shoulder,new THREE.CapsuleGeometry(.13,.48,5,12),suitMat,[0,-.29,0]);
+ part(shoulder,new THREE.SphereGeometry(.15,14,12),fabricMat,[0,-.56,-.01]);
+ part(shoulder,new THREE.BoxGeometry(.2,.12,.22),goldMat,[0,-.13,-.01]);
+ arms.push(shoulder);
 }
-player.position.set(0,0,0);
+// Small antenna and suit side canisters.
+part(player,new THREE.CylinderGeometry(.025,.035,.25,8),goldMat,[.29,2.48,.05]);
+part(player,new THREE.SphereGeometry(.06,12,8),glowMat,[.29,2.62,.05]);
+for(const side of [-1,1]){part(player,new THREE.CylinderGeometry(.09,.09,.48,12),fabricMat,[side*.42,1.15,.43],[1,1,1]);}
 
-// Mobile joystick.
-const joy=document.getElementById('joystick');
-const stick=document.getElementById('stick');
-let joyX=0,joyY=0,active=false,pointerId=null;
-function updateJoystick(e){
-  const r=joy.getBoundingClientRect();
-  let dx=e.clientX-(r.left+r.width/2);
-  let dy=e.clientY-(r.top+r.height/2);
-  const max=(r.width-48)/2;
-  const length=Math.hypot(dx,dy);
-  if(length>max){dx=dx/length*max;dy=dy/length*max;}
-  joyX=dx/max;
-  joyY=dy/max;
-  stick.style.transform=`translate(${dx}px,${dy}px)`;
-}
-function releaseJoystick(){
-  active=false;pointerId=null;joyX=0;joyY=0;
-  stick.style.transform='translate(0px,0px)';
-}
-joy.addEventListener('pointerdown',e=>{
-  active=true;pointerId=e.pointerId;
-  joy.setPointerCapture(pointerId);
-  updateJoystick(e);
-});
-joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)updateJoystick(e);});
-joy.addEventListener('pointerup',releaseJoystick);
-joy.addEventListener('pointercancel',releaseJoystick);
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyX=0,joyY=0,active=false,pointerId=null;
+function updateJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=(r.width-48)/2,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max;}joyX=dx/max;joyY=dy/max;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
+function releaseJoy(){active=false;pointerId=null;joyX=0;joyY=0;stick.style.transform='translate(0px,0px)';}
+joy.addEventListener('pointerdown',e=>{active=true;pointerId=e.pointerId;joy.setPointerCapture(pointerId);updateJoy(e);});
+joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===pointerId)updateJoy(e);});joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
+const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();releaseJoy();});
 
-// Keyboard input for desktop.
-const keys=new Set();
-addEventListener('keydown',e=>{
-  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
-    keys.add(e.code);e.preventDefault();
-  }
-});
-addEventListener('keyup',e=>keys.delete(e.code));
-addEventListener('blur',()=>{keys.clear();releaseJoystick();});
-
-// The camera's movement axes are fixed in world space. Player rotation never
-// feeds back into movement, so strafing cannot cause spinning.
-const worldForward=new THREE.Vector3(0,0,-1);
-const worldRight=new THREE.Vector3(1,0,0);
-const move=new THREE.Vector3();
-const clock=new THREE.Clock();
-const cameraTarget=new THREE.Vector3();
-function animate(){
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.05);
-
-  let x=joyX;
-  let y=-joyY;
-  if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;
-  if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;
-  if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;
-  if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
-
-  move.set(0,0,0)
-    .addScaledVector(worldRight,x)
-    .addScaledVector(worldForward,y);
-  const inputLength=move.length();
-  if(inputLength>.08){
-    if(inputLength>1)move.normalize();
-    const speed=6.0;
-    player.position.addScaledVector(move,speed*dt*Math.min(inputLength,1));
-    player.position.x=THREE.MathUtils.clamp(player.position.x,-57,57);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-57,57);
-
-    // Face the direction of travel smoothly; this does not affect movement axes.
-    const targetAngle=Math.atan2(-move.x,-move.z);
-    let delta=THREE.MathUtils.euclideanModulo(targetAngle-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;
-    player.rotation.y+=delta*(1-Math.exp(-dt*10));
-  }
-
-  camera.position.copy(player.position).add(cameraOffset);
-  cameraTarget.set(player.position.x,.7,player.position.z);
-  camera.lookAt(cameraTarget);
-  renderer.render(scene,camera);
-}
+const worldForward=new THREE.Vector3(0,0,-1),worldRight=new THREE.Vector3(1,0,0),move=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3();
+const cameraOffset=new THREE.Vector3(0,19,15.5);let walkTime=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
+move.set(0,0,0).addScaledVector(worldRight,x).addScaledVector(worldForward,y);const input=move.length();const moving=input>.08;
+if(moving){if(input>1)move.normalize();const speed=5.8;player.position.addScaledVector(move,speed*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);
+const angle=Math.atan2(-move.x,-move.z);let d=THREE.MathUtils.euclideanModulo(angle-player.rotation.y+Math.PI,Math.PI*2)-Math.PI;player.rotation.y+=d*(1-Math.exp(-dt*9));}
+walkTime+=dt*(moving?10:2.2);const gait=moving?1:0;
+for(let i=0;i<2;i++){const phase=walkTime+(i===0?0:Math.PI);legs[i].rotation.x=Math.sin(phase)*.58*gait;arms[i].rotation.x=-Math.sin(phase)*.43*gait;arms[i].rotation.z=(i===0?-.08:.08)+Math.sin(phase)*.045*gait;}
+player.position.y=moving?Math.abs(Math.sin(walkTime*2))*.045:Math.sin(walkTime)*.012;player.rotation.z=moving?Math.sin(walkTime)*.018:0;
+camera.position.copy(player.position).add(cameraOffset);cameraTarget.set(player.position.x,.9,player.position.z);camera.lookAt(cameraTarget);
+stars.rotation.y+=dt*.0015;renderer.render(scene,camera);}
 animate();
-
-addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
-});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
 </script>
-</body>
-</html>
+</body></html>
