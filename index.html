@@ -74,12 +74,13 @@ let fires=[];
 const decorations=[];
 for(let i=0;i<800;i++){decorations.push({x:rand(i+5000)*WORLD,y:rand(i+6000)*WORLD,s:1+rand(i+7000)*3,rot:rand(i+8000)*6.28,type:rand(i+9000)})}
 let cam={x:player.x,y:player.y},time=8*60,day=1,last=performance.now(),toastTimer=0,inventoryOpen=false,near=null;
+let suppressSaveOnExit=false;
 const keys={};let moveX=0,moveY=0,stickPointer=null;
 function say(t){$('toast').textContent=t;$('toast').classList.add('show');toastTimer=2.1}
 function save(){const data={player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,toolCondition,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires};try{localStorage.setItem('afterfall-save',JSON.stringify(data));say('Progress saved.')}catch(e){say('Could not save on this device.')}}
 function load(){try{const d=JSON.parse(localStorage.getItem('afterfall-save'));if(!d)return;Object.assign(player,d.player||{});Object.assign(inventory,d.inventory||{});Object.assign(toolCondition,d.toolCondition||{});time=d.time??time;day=d.day??day;fires=d.fires||[];if(d.objects)for(const v of d.objects){const o=objects.find(o=>o.id===v[0]);if(o){o.amount=v[1];o.dead=v[2]}}if(d.enemies)for(const v of d.enemies){const e=enemies.find(e=>e.id===v[0]);if(e){e.x=v[1];e.y=v[2];e.hp=v[3];e.dead=v[4]}}}catch(e){}}
 load();
-function newRun(){if(!confirm('Start a new run? Your current local save will be replaced.'))return;localStorage.removeItem('afterfall-save');location.reload()}
+function newRun(){if(!confirm('Start a new run? Your current local save will be replaced.'))return;suppressSaveOnExit=true;try{localStorage.removeItem('afterfall-save')}catch(e){}location.reload()}
 function screen(o){return{x:o.x-cam.x+W/2,y:o.y-cam.y+H/2}}
 function closest(){let best=null,bd=78;for(const o of objects){if(o.dead||o.amount<=0)continue;const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;best=o}}for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<bd){bd=d;best=e}}return best}
 function objectName(o){return o.hp!==undefined?'Feral hound':({tree:'Fallen tree',rock:'Rubble pile',berry:'Berry bush',scrap:'Scrap heap',stump:'Old stump',wreck:'Wreckage',debris:'Loose debris',crate:'Supply crate',car:'Abandoned vehicle'})[o.type]||'Supplies'}
@@ -160,7 +161,7 @@ stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointer
 $('actBtn').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('eatBtn').addEventListener('pointerdown',e=>{e.preventDefault();eat()});
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').classList.toggle('open',inventoryOpen);if(inventoryOpen)setMove(0,0)}
 $('bagBtn').addEventListener('click',toggleInventory);$('closeInv').addEventListener('click',toggleInventory);$('campBtn').addEventListener('click',craftFire);$('hatchetBtn').addEventListener('click',()=>craftTool('hatchet'));$('pickaxeBtn').addEventListener('click',()=>craftTool('pickaxe'));$('spearBtn').addEventListener('click',()=>craftTool('spear'));$('saveBtn').addEventListener('click',save);$('resetBtn').addEventListener('click',newRun);
-addEventListener('pagehide',()=>{try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,toolCondition,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires}))}catch(e){}});
+addEventListener('pagehide',()=>{if(suppressSaveOnExit)return;try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,toolCondition,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires}))}catch(e){}});
 updateUI();requestAnimationFrame(frame);
 })();
 </script>
