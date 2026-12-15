@@ -35,24 +35,24 @@ const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color
 // Real terrain deformation: craters are sculpted into the ground mesh, not painted on.
 const craterFields=[];
 for(let i=0;i<31;i++){
- const a=i*2.399,ring=8+(i%6)*8.1;
+ const a=i*2.399,ring=14+(i%6)*17.5;
  craterFields.push({x:Math.cos(a)*ring+(i%3-1)*2.4,z:Math.sin(a)*ring+((i%4)-1.5)*2.1,r:2.2+(i%5)*.72,depth:1.05+(i%4)*.34,rim:.34+(i%3)*.11});
 }
 function smooth(a,b,v){const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
 function terrainHeight(x,z){
- let h=Math.sin(x*.075)*Math.cos(z*.09)*.42+Math.sin((x+z)*.19)*.15+Math.sin(x*.31+z*.17)*.055+Math.sin(x*.047-z*.061)*.28;
+ let h=Math.sin(x*.075)*Math.cos(z*.09)*1.05+Math.sin((x+z)*.19)*.34+Math.sin(x*.31+z*.17)*.12+Math.sin(x*.047-z*.061)*1.25+Math.sin(x*.018+z*.024)*2.4+Math.sin(x*.011-z*.016)*1.6;h+=Math.pow(Math.max(0,Math.sin(x*.027+z*.019)*Math.cos(z*.021-x*.013)),2)*5.2;
  for(const c of craterFields){const q=Math.hypot(x-c.x,z-c.z)/c.r;if(q<1.55){h+=(q<1?-c.depth*(1-smooth(0,1,q))*Math.pow(1-q,.55):0)+c.rim*Math.exp(-Math.pow((q-1.02)/.19,2))+.13*Math.exp(-Math.pow((q-1.42)/.28,2));}}
  return h;
 }
 const groundMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true});
-const groundGeo=new THREE.PlaneGeometry(220,220,300,300),p=groundGeo.attributes.position,colors=[];
+const groundGeo=new THREE.PlaneGeometry(420,420,420,420),p=groundGeo.attributes.position,colors=[];
 const low=new THREE.Color(0x494f4d),high=new THREE.Color(0xa59a7e),col=new THREE.Color();
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=-p.getY(i),h=terrainHeight(x,z);p.setZ(i,h);const shade=THREE.MathUtils.clamp(.58+(h+1.5)*.16+Math.sin(x*.8+z*.4)*.025,.25,.92);col.copy(low).lerp(high,shade);colors.push(col.r,col.g,col.b);}
 groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));groundGeo.computeVertexNormals();
 const ground=new THREE.Mesh(groundGeo,groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
 
 // Star field and distant Earth.
-const starPositions=[];for(let i=0;i<1100;i++){const a=Math.random()*Math.PI*2;const y=.12+Math.random()*.88;const r=155+Math.random()*45;starPositions.push(Math.cos(a)*r,y*r,Math.sin(a)*r);}
+const starPositions=[];for(let i=0;i<1500;i++){const a=Math.random()*Math.PI*2;const y=.12+Math.random()*.88;const r=250+Math.random()*90;starPositions.push(Math.cos(a)*r,y*r,Math.sin(a)*r);}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdce8ff,size:.48,sizeAttenuation:true,transparent:true,opacity:.82}));scene.add(stars);
 const earth=new THREE.Group();earth.position.set(-68,52,-115);scene.add(earth);
@@ -148,8 +148,20 @@ for(let i=0;i<landmarks.length;i++){const l=landmarks[i],g=new THREE.Group();sce
  else if(i===1){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.42,8,8),landmarkMat);pole.position.y=4;g.add(pole);const dish=new THREE.Mesh(new THREE.SphereGeometry(1.65,16,10,0,Math.PI*2,0,Math.PI*.55),wreckTrim);dish.position.y=7.4;dish.rotation.x=Math.PI;g.add(dish);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),landmarkGlow);lamp.position.y=8.5;g.add(lamp);for(let j=0;j<3;j++){const arm=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.12),landmarkMat);arm.position.set(0,2+j*1.7,0);arm.rotation.y=j*1.05;g.add(arm);}}
  else{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.16,8,36),wreckTrim);ring.rotation.x=Math.PI/2;ring.position.y=.35;g.add(ring);for(let j=0;j<5;j++){const shard=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6+(j%3)*.5,5),crystalMat);const a=j*Math.PI*2/5;shard.position.set(Math.cos(a)*1.1,.8,Math.sin(a)*1.1);g.add(shard);}}
  const marker=new THREE.Mesh(new THREE.TorusGeometry(1.35,.055,6,32),landmarkGlow);marker.rotation.x=Math.PI/2;marker.position.y=.08;g.add(marker);landmarkObjects.push({data:l,group:g,discovered:false,marker});}
+
+// Monumental remnants of an older civilisation, visible across the expanded lowlands.
+const megastructureMat=mat(0x48575a,.78,.38),megastructureEdge=mat(0x8b806b,.68,.32),megastructureLight=new THREE.MeshStandardMaterial({color:0x75d9cb,emissive:0x246f69,emissiveIntensity:1.35,metalness:.3,roughness:.28});
+const megastructureSites=[[-112,-82],[-145,38],[-78,142],[42,154],[132,102],[158,-38],[92,-145],[-42,-158],[-166,-112]];
+for(let si=0;si<megastructureSites.length;si++){const [sx,sz]=megastructureSites[si],baseY=terrainHeight(sx,sz)-.18,g=new THREE.Group();scene.add(g);g.position.set(sx,baseY,sz);g.rotation.y=si*.73;const height=18+(si%4)*8,width=4+(si%3)*1.5;
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(width*2.5,width*2.9,1.8,8),megastructureMat);plinth.position.y=.9;g.add(plinth);
+ for(let k=0;k<4;k++){const a=k*Math.PI/2,pylon=new THREE.Mesh(new THREE.BoxGeometry(width*.72,height,width*.72),megastructureMat);pylon.position.set(Math.cos(a)*width*1.5,height*.5,Math.sin(a)*width*1.5);pylon.rotation.y=a;g.add(pylon);const cap=new THREE.Mesh(new THREE.BoxGeometry(width*1.05,.8,width*1.05),megastructureEdge);cap.position.set(Math.cos(a)*width*1.5,height,Math.sin(a)*width*1.5);g.add(cap);}
+ const crown=new THREE.Mesh(new THREE.TorusGeometry(width*2.15,.48,8,32),megastructureEdge);crown.rotation.x=Math.PI/2;crown.position.y=height*.72;g.add(crown);
+ const core=new THREE.Mesh(new THREE.OctahedronGeometry(1.15,1),megastructureLight);core.position.y=height*.72;g.add(core);
+ const cross=new THREE.Mesh(new THREE.BoxGeometry(width*5,.9,width*.65),megastructureMat);cross.position.y=height*.45;g.add(cross);
+ for(let k=0;k<3;k++){const brace=new THREE.Mesh(new THREE.BoxGeometry(.7,height*.55,.7),megastructureEdge);brace.position.set((k-1)*width*1.15,height*.28,width*2.1);brace.rotation.z=(k-1)*.18;g.add(brace);}
+}
 const cacheMat=mat(0x475b62,.55,.55),cacheGlow=new THREE.MeshStandardMaterial({color:0xe7b86f,emissive:0x8d4e19,emissiveIntensity:1.1,metalness:.3,roughness:.3}),supplyCaches=[];
-for(let i=0;i<7;i++){const a=i*2.31,r=17+(i%4)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+5,z+8)<10)continue;const g=new THREE.Group();scene.add(g);g.position.set(x,terrainHeight(x,z)-.12,z);const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.78),cacheMat);box.position.y=.42;box.castShadow=true;g.add(box);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,.82),wreckTrim);lid.position.set(0,.84,0);g.add(lid);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),cacheGlow);lamp.position.set(0,1.08,-.4);g.add(lamp);const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,24),cacheGlow);halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);supplyCaches.push({group:g,opened:false,phase:i*.8});}
+for(let i=0;i<7;i++){const a=i*2.31,r=30+(i%4)*23,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+5,z+8)<10)continue;const g=new THREE.Group();scene.add(g);g.position.set(x,terrainHeight(x,z)-.12,z);const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.78),cacheMat);box.position.y=.42;box.castShadow=true;g.add(box);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,.82),wreckTrim);lid.position.set(0,.84,0);g.add(lid);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),cacheGlow);lamp.position.set(0,1.08,-.4);g.add(lamp);const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,24),cacheGlow);halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);supplyCaches.push({group:g,opened:false,phase:i*.8});}
 
 
 // Invisible first-person movement anchor. No player mesh is rendered.
@@ -195,9 +207,17 @@ function createEnemy(x,z,index){
  enemies.push(enemyData);return enemyData;
 }
 createEnemy(12,-22,0);createEnemy(-19,-30,1);createEnemy(25,-39,2);createEnemy(34,8,3);createEnemy(-36,12,4);createEnemy(8,-52,5);createEnemy(-48,-42,6);
-const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);
+const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);const laserMaterial=new THREE.LineBasicMaterial({color:0x8fffee,transparent:true,opacity:.95,depthTest:false});const laserBeam=new THREE.Line(new THREE.BufferGeometry(),laserMaterial);laserBeam.frustumCulled=false;laserBeam.renderOrder=10;laserBeam.visible=false;scene.add(laserBeam);let laserTimer=0;
 const targetInfo=document.getElementById("targetInfo"),enemyFill=document.getElementById("enemyFill"),targetStatus=document.getElementById("targetStatus"),healthFill=document.getElementById("healthFill"),healthText=document.getElementById("healthText"),creditsText=document.getElementById("credits"),crosshair=document.getElementById("crosshair");
-const statsButton=document.getElementById("stats"),menuShade=document.getElementById("menuShade"),menuContent=document.getElementById("menuContent"),menuTabs=document.getElementById("menuTabs");let menuOpen=false,activeTab="weapons",fieldRations=0,activeContainer=null;const inventory={weapons:[{id:"sidearm",name:"Frontier Sidearm",slot:"weapon",damage:16,description:"Standard issue automatic sidearm."}],gear:[],misc:[]};const equipped={weapon:"sidearm",head:null,chest:null,legs:null};const gearSlots=["head","chest","legs"];const cacheLoot=[[{id:"carbine",name:"Frontier Carbine",slot:"weapon",damage:24,description:"A dependable long-range frontier rifle."},{id:"helmet",name:"Surveyor Helmet",slot:"head",resistance:.05,description:"A reinforced helmet with a clear field visor."}],[{id:"jacket",name:"Aegis Field Jacket",slot:"chest",resistance:.15,description:"Layered impact-weave chest protection."},{id:"ration",name:"Field Ration",quantity:2,description:"A sealed emergency meal."}],[{id:"greaves",name:"Strider Greaves",slot:"legs",resistance:.08,description:"Lightweight leg armour for rough terrain."},{id:"smg",name:"Frontier Machine Pistol",slot:"weapon",damage:19,description:"A compact automatic weapon."}]];
+const statsButton=document.getElementById("stats"),menuShade=document.getElementById("menuShade"),menuContent=document.getElementById("menuContent"),menuTabs=document.getElementById("menuTabs");let menuOpen=false,activeTab="weapons",fieldRations=0,activeContainer=null;const inventory={weapons:[{id:"sidearm",name:"Frontier Sidearm",slot:"weapon",damage:16,description:"Standard issue automatic sidearm."}],gear:[],misc:[]};const equipped={weapon:"sidearm",head:null,chest:null,legs:null};const gearSlots=["head","chest","legs"];const cacheLoot=[
+[{id:"carbine",name:"Frontier Carbine",slot:"weapon",damage:24,description:"A dependable long-range frontier rifle."},{id:"helmet",name:"Surveyor Helmet",slot:"head",resistance:.05,description:"A reinforced helmet with a clear field visor."},{id:"medgel",name:"Medical Gel",quantity:2,description:"Single-use suit repair gel."}],
+[{id:"jacket",name:"Aegis Field Jacket",slot:"chest",resistance:.15,description:"Layered impact-weave chest protection."},{id:"ration",name:"Field Ration",quantity:2,description:"A sealed emergency meal."},{id:"credits-chip",name:"Credit Scrip",quantity:65,description:"A bundle of recovered frontier credits."}],
+[{id:"greaves",name:"Strider Greaves",slot:"legs",resistance:.08,description:"Lightweight leg armour for rough terrain."},{id:"smg",name:"Frontier Machine Pistol",slot:"weapon",damage:19,description:"A compact automatic weapon."},{id:"medgel-b",name:"Medical Gel Pack",quantity:3,description:"Emergency medical supplies."}],
+[{id:"marksman",name:"Longwatch Rifle",slot:"weapon",damage:32,description:"A heavy precision rifle recovered from a survey post."},{id:"visor",name:"Dusk Survey Visor",slot:"head",resistance:.09,description:"A sealed visor with reinforced optics."},{id:"credits-chip-b",name:"Old Colony Scrip",quantity:110,description:"A pouch of old colony currency."}],
+[{id:"scoutcoat",name:"Pathfinder Coat",slot:"chest",resistance:.1,description:"A flexible coat reinforced with ceramic plates."},{id:"boots",name:"Grav-Tread Boots",slot:"legs",resistance:.06,description:"Shock-absorbing boots for uneven terrain."},{id:"ration-b",name:"Packed Rations",quantity:3,description:"Three days of compact field food."}],
+[{id:"burst",name:"Three-Round Carbine",slot:"weapon",damage:27,description:"A rugged burst-fire service weapon."},{id:"helmet-b",name:"Ridgeguard Helmet",slot:"head",resistance:.07,description:"A heavy helmet built for exposed terrain."},{id:"medgel-c",name:"Trauma Foam",quantity:2,description:"Rapid-seal foam for suit breaches."}],
+[{id:"bulwark",name:"Bulwark Chest Rig",slot:"chest",resistance:.2,description:"Heavy protection salvaged from a security unit."},{id:"legs-b",name:"Expedition Greaves",slot:"legs",resistance:.11,description:"Armoured greaves with flexible joints."},{id:"credits-chip-c",name:"Frontier Data Wallet",quantity:85,description:"Encrypted credits recovered from a terminal."}]
+]
 function updateQuestUI(){
  if(questState==="available")questText.textContent="Mara Venn · Speak to the outpost scout.";
  else if(questState==="active")questText.textContent="Recover alien data cores · "+coresRecovered+" / 3";
@@ -227,11 +247,11 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3(),rayDirection=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;fireCooldown-=dt;enemyAttackCooldown-=dt;if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;fireCooldown-=dt;enemyAttackCooldown-=dt;if(laserTimer>0){laserTimer-=dt;laserMaterial.opacity=Math.max(0,laserTimer/.09);if(laserTimer<=0)laserBeam.visible=false;}if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
 let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
 forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
 move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
-if(input>.08&&playerHealth>0&&respawnTimer<=0){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);}
+if(input>.08&&playerHealth>0&&respawnTimer<=0){if(input>1)move.normalize();player.position.addScaledVector(move,5.8*dt*Math.min(input,1));player.position.x=THREE.MathUtils.clamp(player.position.x,-190,190);player.position.z=THREE.MathUtils.clamp(player.position.z,-190,190);}
 player.position.y=terrainHeight(player.position.x,player.position.z)-.18;
 camera.position.set(player.position.x,player.position.y+1.68,player.position.z);
 const cp=Math.cos(pitch);cameraTarget.set(camera.position.x-Math.sin(yaw)*cp,camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*cp);camera.lookAt(cameraTarget);
@@ -262,7 +282,7 @@ if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
  targetStatus.textContent="TARGET ACQUIRED · AUTO FIRE";
  enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
  if(fireCooldown<=0){
-  aimedEnemy.health=Math.max(0,aimedEnemy.health-(itemById(equipped.weapon)?.damage||0));fireCooldown=.24;
+  aimedEnemy.health=Math.max(0,aimedEnemy.health-(itemById(equipped.weapon)?.damage||0));fireCooldown=.24;laserBeam.geometry.setFromPoints([camera.position.clone(),aimedHit.point.clone()]);laserBeam.visible=true;laserTimer=.09;laserMaterial.opacity=.95;
   enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
   if(aimedEnemy.health<=0){
    aimedEnemy.alive=false;aimedEnemy.group.visible=false;aimedEnemy.respawnAt=elapsedTime+24;credits+=35;creditsText.textContent="CREDITS · "+credits;
