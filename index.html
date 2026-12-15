@@ -60,7 +60,7 @@ const player={x:WORLD/2,y:WORLD/2,r:12,speed:158,health:100,hunger:100,stamina:1
 const inventory={wood:0,stone:0,berries:0,scrap:0,food:0};
 const labels={wood:'Weathered timber',stone:'Rubble stone',berries:'Wild berries',scrap:'Salvaged metal',food:'Canned food'};
 const objects=[];
-const types=['tree','tree','tree','rock','berry','scrap','stump','wreck'];
+const types=['tree','tree','tree','rock','berry','scrap','stump','wreck','crate','car'];
 for(let i=0;i<210;i++){
  let a=rand(i+3)*Math.PI*2,rad=110+rand(i+700)*1120;
  let x=WORLD/2+Math.cos(a)*rad,y=WORLD/2+Math.sin(a)*rad;
@@ -69,21 +69,27 @@ for(let i=0;i<210;i++){
  objects.push({id:i,type,x,y,r:type==='tree'?19:type==='rock'?17:15,amount:type==='tree'?3:type==='rock'?2:type==='berry'?3:type==='scrap'?2:1,dead:false,phase:rand(i+90)*6});
 }
 for(let i=0;i<34;i++){let x=rand(i+2500)*WORLD,y=rand(i+2700)*WORLD;objects.push({id:500+i,type:'debris',x,y,r:12,amount:1,dead:false})}
+for(let i=0;i<9;i++){let a=rand(i+3100)*Math.PI*2,rad=180+rand(i+3300)*900;objects.push({id:700+i,type:'crate',x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,r:17,amount:1,dead:false})}
+for(let i=0;i<15;i++){let a=rand(i+3500)*Math.PI*2,rad=150+rand(i+3700)*1050;objects.push({id:800+i,type:'car',x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,r:25,amount:1,dead:false})}
+const enemies=[];
+for(let i=0;i<12;i++){let a=rand(i+4100)*Math.PI*2,rad=250+rand(i+4300)*950;enemies.push({id:i,x:WORLD/2+Math.cos(a)*rad,y:WORLD/2+Math.sin(a)*rad,hp:36,speed:36+rand(i+4500)*12,attack:0,alert:false,dead:false})}
 let fires=[];
 const decorations=[];
 for(let i=0;i<800;i++){decorations.push({x:rand(i+5000)*WORLD,y:rand(i+6000)*WORLD,s:1+rand(i+7000)*3,rot:rand(i+8000)*6.28,type:rand(i+9000)})}
 let cam={x:player.x,y:player.y},time=8*60,day=1,last=performance.now(),toastTimer=0,inventoryOpen=false,near=null;
 const keys={};let moveX=0,moveY=0,stickPointer=null;
 function say(t){$('toast').textContent=t;$('toast').classList.add('show');toastTimer=2.1}
-function save(){const data={player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),fires};try{localStorage.setItem('afterfall-save',JSON.stringify(data));say('Progress saved.')}catch(e){say('Could not save on this device.')}}
-function load(){try{const d=JSON.parse(localStorage.getItem('afterfall-save'));if(!d)return;Object.assign(player,d.player||{});Object.assign(inventory,d.inventory||{});time=d.time??time;day=d.day??day;fires=d.fires||[];if(d.objects)for(const v of d.objects){const o=objects.find(o=>o.id===v[0]);if(o){o.amount=v[1];o.dead=v[2]}}}catch(e){}}
+function save(){const data={player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires};try{localStorage.setItem('afterfall-save',JSON.stringify(data));say('Progress saved.')}catch(e){say('Could not save on this device.')}}
+function load(){try{const d=JSON.parse(localStorage.getItem('afterfall-save'));if(!d)return;Object.assign(player,d.player||{});Object.assign(inventory,d.inventory||{});time=d.time??time;day=d.day??day;fires=d.fires||[];if(d.objects)for(const v of d.objects){const o=objects.find(o=>o.id===v[0]);if(o){o.amount=v[1];o.dead=v[2]}}if(d.enemies)for(const v of d.enemies){const e=enemies.find(e=>e.id===v[0]);if(e){e.x=v[1];e.y=v[2];e.hp=v[3];e.dead=v[4]}}}catch(e){}}
 load();
 function newRun(){if(!confirm('Start a new run? Your current local save will be replaced.'))return;localStorage.removeItem('afterfall-save');location.reload()}
 function screen(o){return{x:o.x-cam.x+W/2,y:o.y-cam.y+H/2}}
-function closest(){let best=null,bd=75;for(const o of objects){if(o.dead||o.amount<=0)continue;const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;best=o}}return best}
-function objectName(o){return ({tree:'Fallen tree',rock:'Rubble pile',berry:'Berry bush',scrap:'Scrap heap',stump:'Old stump',wreck:'Wreckage',debris:'Loose debris'})[o.type]||'Supplies'}
-function actionName(o){return ({tree:'Collect timber',rock:'Gather stone',berry:'Pick berries',scrap:'Salvage metal',stump:'Search stump',wreck:'Search wreckage',debris:'Search debris'})[o.type]||'Search'}
+function closest(){let best=null,bd=78;for(const o of objects){if(o.dead||o.amount<=0)continue;const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;best=o}}for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<bd){bd=d;best=e}}return best}
+function objectName(o){return o.hp!==undefined?'Feral hound':({tree:'Fallen tree',rock:'Rubble pile',berry:'Berry bush',scrap:'Scrap heap',stump:'Old stump',wreck:'Wreckage',debris:'Loose debris',crate:'Supply crate',car:'Abandoned vehicle'})[o.type]||'Supplies'}
+function actionName(o){return o.hp!==undefined?'Fight off hound':({tree:'Collect timber',rock:'Gather stone',berry:'Pick berries',scrap:'Salvage metal',stump:'Search stump',wreck:'Search wreckage',debris:'Search debris',crate:'Open supply crate',car:'Search vehicle'})[o.type]||'Search'}
 function interact(){if(inventoryOpen)return;if(!near){say('Nothing close enough to interact with.');return}
+ if(near.hp!==undefined){near.hp-=18;near.alert=true;say('You strike the feral hound.');if(near.hp<=0){near.dead=true;inventory.food+=1;if(Math.random()<.55)inventory.scrap++;say('The hound is down. You salvage something useful.')}updateUI();return}
+ if(near.type==='crate'||near.type==='car'){const roll=rand(near.id+Math.floor(time)+day*31);const loot=near.type==='crate'?(roll<.3?'food':roll<.62?'scrap':roll<.82?'berries':'wood'):(roll<.38?'scrap':roll<.62?'food':roll<.82?'stone':'wood');const amount=loot==='food'?1:2;inventory[loot]+=amount;near.dead=true;say('Found '+amount+' '+loot+'.');updateUI();save();return}
  const rewards={tree:['wood',1],rock:['stone',1],berry:['berries',1],scrap:['scrap',1],stump:['wood',1],wreck:['scrap',1],debris:['scrap',1]};
  const [item,n]=rewards[near.type]||['scrap',1];inventory[item]+=n;near.amount--;if(near.amount<=0)near.dead=true;
  say('+'+n+' '+item+'.');updateUI();if(Math.random()<.14)save();
@@ -108,12 +114,15 @@ function drawGround(){
 }
 function drawTree(o,p){ctx.fillStyle='#151e19';ctx.beginPath();ctx.ellipse(p.x+4,p.y+9,20,10,0,0,6.28);ctx.fill();ctx.fillStyle='#51483a';ctx.fillRect(p.x-4,p.y-4,9,23);ctx.fillStyle='#26382d';ctx.beginPath();ctx.arc(p.x,p.y-8,19,0,6.28);ctx.fill();ctx.fillStyle='#3d4c39';ctx.beginPath();ctx.arc(p.x-7,p.y-13,10,0,6.28);ctx.fill();ctx.fillStyle='#718064';ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(p.x-8,p.y-17,5,0,6.28);ctx.fill();ctx.globalAlpha=1}
 function drawObject(o){if(o.dead)return;let p=screen(o);if(p.x<-70||p.x>W+70||p.y<-70||p.y>H+70)return;ctx.save();
- if(o.type==='tree')drawTree(o,p);
+ if(o.type==='crate'){ctx.fillStyle='#1d241f';ctx.fillRect(p.x-16,p.y-11,32,23);ctx.fillStyle='#75664d';ctx.fillRect(p.x-14,p.y-10,28,18);ctx.strokeStyle='#302d24';ctx.lineWidth=3;ctx.strokeRect(p.x-14,p.y-10,28,18);ctx.beginPath();ctx.moveTo(p.x-14,p.y-1);ctx.lineTo(p.x+14,p.y-1);ctx.stroke()}
+ else if(o.type==='car'){ctx.fillStyle='#171e1b';ctx.fillRect(p.x-25,p.y-12,50,25);ctx.fillStyle='#59615a';ctx.fillRect(p.x-20,p.y-10,40,18);ctx.fillStyle='#222b2a';ctx.fillRect(p.x-11,p.y-9,21,8);ctx.fillStyle='#191b18';ctx.fillRect(p.x-17,p.y-15,9,5);ctx.fillRect(p.x+9,p.y+10,9,5);ctx.fillStyle='#b16b4a';ctx.fillRect(p.x+20,p.y-5,3,5)}
+ else if(o.type==='tree')drawTree(o,p);
  else if(o.type==='rock'){ctx.fillStyle='#202521';ctx.beginPath();ctx.ellipse(p.x+2,p.y+7,18,12,0,0,6.28);ctx.fill();ctx.fillStyle='#77786b';ctx.beginPath();ctx.moveTo(p.x-16,p.y+5);ctx.lineTo(p.x-9,p.y-10);ctx.lineTo(p.x+3,p.y-16);ctx.lineTo(p.x+16,p.y-5);ctx.lineTo(p.x+19,p.y+7);ctx.closePath();ctx.fill();ctx.fillStyle='#a09c87';ctx.fillRect(p.x-7,p.y-9,6,2)}
  else if(o.type==='berry'){ctx.fillStyle='#26372a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,6.28);ctx.fill();for(let i=0;i<4;i++){ctx.fillStyle='#9b5550';ctx.beginPath();ctx.arc(p.x-7+(i%2)*12,p.y-5+Math.floor(i/2)*10,3,0,6.28);ctx.fill()}}
  else{ctx.fillStyle=o.type==='wreck'?'#59605a':'#746b58';ctx.fillRect(p.x-13,p.y-8,26,16);ctx.fillStyle='#202823';ctx.fillRect(p.x-8,p.y-5,15,4);ctx.strokeStyle='#a08a67';ctx.beginPath();ctx.moveTo(p.x-10,p.y+8);ctx.lineTo(p.x+13,p.y-9);ctx.stroke()}
  if(o===near){ctx.strokeStyle='#d6b887';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.x,p.y,o.r+8,0,6.28);ctx.stroke();ctx.setLineDash([])}
  ctx.restore()}
+function drawEnemies(){for(const e of enemies){if(e.dead)continue;const p=screen(e);if(p.x<-40||p.x>W+40||p.y<-40||p.y>H+40)continue;ctx.fillStyle='#151915';ctx.beginPath();ctx.ellipse(p.x,p.y+7,15,7,0,0,6.28);ctx.fill();ctx.fillStyle=e.alert?'#67504a':'#554b40';ctx.beginPath();ctx.ellipse(p.x,p.y,13,8,0,0,6.28);ctx.fill();ctx.fillStyle='#302a25';ctx.beginPath();ctx.moveTo(p.x-8,p.y-4);ctx.lineTo(p.x-11,p.y-13);ctx.lineTo(p.x-2,p.y-7);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+8,p.y-4);ctx.lineTo(p.x+11,p.y-13);ctx.lineTo(p.x+2,p.y-7);ctx.fill();ctx.fillStyle='#d18a60';ctx.fillRect(p.x-6,p.y-2,3,2);ctx.fillRect(p.x+4,p.y-2,3,2);if(e===near){ctx.strokeStyle='#d6b887';ctx.beginPath();ctx.arc(p.x,p.y,20,0,6.28);ctx.stroke()}}}
 function drawPlayer(){const x=W/2,y=H/2;ctx.fillStyle='#10151188';ctx.beginPath();ctx.ellipse(x,y+10,14,7,0,0,6.28);ctx.fill();ctx.fillStyle='#b1a58a';ctx.beginPath();ctx.arc(x,y-2,9,0,6.28);ctx.fill();ctx.fillStyle='#303b36';ctx.fillRect(x-8,y+3,16,12);ctx.fillStyle='#c17a52';ctx.fillRect(x-2,y-5,5,3);ctx.fillStyle='#d2c9ad';ctx.fillRect(x-5,y+7,4,3);ctx.fillRect(x+3,y+7,4,3)}
 function drawFires(){for(const f of fires){let p=screen(f);ctx.fillStyle='#191b16';ctx.beginPath();ctx.arc(p.x,p.y+3,13,0,6.28);ctx.fill();ctx.fillStyle='#c16e3d';ctx.beginPath();ctx.arc(p.x,p.y,7+Math.sin(performance.now()/140)*2,0,6.28);ctx.fill();ctx.fillStyle='#e7b76c';ctx.beginPath();ctx.arc(p.x,p.y-2,3,0,6.28);ctx.fill()}}
 function drawLighting(){
@@ -123,10 +132,11 @@ function drawLighting(){
 }
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;time+=dt*2.1;if(time>=1440){time-=1440;day++;say('Day '+day+'. Another one survived.');save()}
  const len=Math.hypot(moveX,moveY);let vx=0,vy=0;if(len>.08){vx=moveX/Math.max(1,len);vy=moveY/Math.max(1,len);const speed=player.speed*(player.stamina<8?.72:1);let nx=player.x+vx*speed*dt,ny=player.y+vy*speed*dt;nx=Math.max(22,Math.min(WORLD-22,nx));ny=Math.max(22,Math.min(WORLD-22,ny));let blocked=false;for(const o of objects){if(o.dead||o.type!=='tree'&&o.type!=='rock')continue;if(Math.hypot(nx-o.x,ny-o.y)<o.r+10){blocked=true;break}}if(!blocked){player.x=nx;player.y=ny}}
- player.hunger=Math.max(0,player.hunger-dt*.22);player.stamina=Math.min(100,player.stamina+dt*8);if(player.hunger<=0)player.health=Math.max(0,player.health-dt*1.7);
+ player.hunger=Math.max(0,player.hunger-dt*.22);player.stamina=Math.min(100,player.stamina+dt*8);if(player.hunger<=0)player.health=Math.max(0,player.health-dt*1.7);if(player.health<=0){player.health=0;moveX=0;moveY=0;$('objective').innerHTML='<b>YOU COLLAPSED</b>Your supplies and strength ran out. Start a new run to try again.'}
  cam.x+=(player.x-cam.x)*Math.min(1,dt*7);cam.y+=(player.y-cam.y)*Math.min(1,dt*7);
+ for(const e of enemies){if(e.dead)continue;const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(d<205){e.alert=true;const step=e.speed*dt;e.x+=dx/Math.max(1,d)*step;e.y+=dy/Math.max(1,d)*step}if(d<23){e.attack-=dt;if(e.attack<=0){player.health=Math.max(0,player.health-7);e.attack=1.35;say('A feral hound bites you!');updateUI()}}}
  near=closest();if(near){$('promptText').textContent=actionName(near);$('prompt').classList.add('show')}else $('prompt').classList.remove('show');
- drawGround();for(const o of objects)drawObject(o);drawFires();drawPlayer();drawLighting();
+ drawGround();for(const o of objects)drawObject(o);drawEnemies();drawFires();drawPlayer();drawLighting();
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
  updateUI();requestAnimationFrame(frame)}
 function setMove(x,y){moveX=x;moveY=y}
@@ -142,7 +152,7 @@ stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointer
 $('actBtn').addEventListener('pointerdown',e=>{e.preventDefault();interact()});$('eatBtn').addEventListener('pointerdown',e=>{e.preventDefault();eat()});
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').classList.toggle('open',inventoryOpen);if(inventoryOpen)setMove(0,0)}
 $('bagBtn').addEventListener('click',toggleInventory);$('closeInv').addEventListener('click',toggleInventory);$('campBtn').addEventListener('click',craftFire);$('saveBtn').addEventListener('click',save);$('resetBtn').addEventListener('click',newRun);
-addEventListener('pagehide',()=>{try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),fires}))}catch(e){}});
+addEventListener('pagehide',()=>{try{localStorage.setItem('afterfall-save',JSON.stringify({player:{x:player.x,y:player.y,health:player.health,hunger:player.hunger},inventory,time,day,objects:objects.map(o=>[o.id,o.amount,o.dead]),enemies:enemies.map(e=>[e.id,e.x,e.y,e.hp,e.dead]),fires}))}catch(e){}});
 updateUI();requestAnimationFrame(frame);
 })();
 </script>
