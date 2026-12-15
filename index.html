@@ -240,7 +240,10 @@ interactButton.classList.toggle("visible",nearScout);
 interactButton.textContent=questState==="available"?"ACCEPT CONTRACT":questState==="return"?"CLAIM REWARD":"TALK TO MARA";
 npc.rotation.y=Math.atan2(player.position.x-npc.position.x,player.position.z-npc.position.z);
 beaconLamp.material.opacity=.65+Math.sin(performance.now()*.004)*.3;
-// Discover landmarks and collect field supply caches.\nfor(const point of landmarkObjects){if(!point.discovered&&Math.hypot(player.position.x-point.data.x,player.position.z-point.data.z)<7){point.discovered=true;discoveryName.textContent=point.data.name;discoveries.classList.add("visible");discoveryTimer=4.2;credits+=60;creditsText.textContent="CREDITS · "+credits;message.textContent=point.data.name+" DISCOVERED · +60 CREDITS";}}\nfor(const cache of supplyCaches){if(cache.opened)continue;cache.group.rotation.y=Math.sin(elapsedTime*.6+cache.phase)*.035;if(Math.hypot(player.position.x-cache.group.position.x,player.position.z-cache.group.position.z)<2.1){cache.opened=true;cache.group.children[1].rotation.z=-.85;cache.group.children[1].position.y=1.12;credits+=85;playerHealth=Math.min(100,playerHealth+25);creditsText.textContent="CREDITS · "+credits;healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";message.textContent="SUPPLY CACHE OPENED · +85 CREDITS · VITALS RESTORED";}}\n// Hostiles pursue only when the player gets close. Every creature has its own health and attack timer.
+// Discover landmarks and collect field supply caches.
+for(const point of landmarkObjects){if(!point.discovered&&Math.hypot(player.position.x-point.data.x,player.position.z-point.data.z)<7){point.discovered=true;discoveryName.textContent=point.data.name;discoveries.classList.add("visible");discoveryTimer=4.2;credits+=60;creditsText.textContent="CREDITS · "+credits;message.textContent=point.data.name+" DISCOVERED · +60 CREDITS";}}
+for(const cache of supplyCaches){if(cache.opened)continue;cache.group.rotation.y=Math.sin(elapsedTime*.6+cache.phase)*.035;if(Math.hypot(player.position.x-cache.group.position.x,player.position.z-cache.group.position.z)<2.1){cache.opened=true;cache.group.children[1].rotation.z=-.85;cache.group.children[1].position.y=1.12;credits+=85;playerHealth=Math.min(100,playerHealth+25);creditsText.textContent="CREDITS · "+credits;healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";message.textContent="SUPPLY CACHE OPENED · +85 CREDITS · VITALS RESTORED";}}
+// Hostiles pursue only when the player gets close. Every creature has its own health and attack timer.
 for(const enemyData of enemies){
  if(!enemyData.alive)continue;
  const dx=player.position.x-enemyData.group.position.x,dz=player.position.z-enemyData.group.position.z,dist=Math.hypot(dx,dz);
@@ -274,7 +277,9 @@ if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
  const remaining=enemies.filter(e=>e.alive).length;
  targetStatus.textContent=remaining===0?"AREA CLEAR":"SCANNING · "+remaining+" HOSTILES";
 }
-// Respawn wildlife after a quiet interval, keeping explored areas alive.\nfor(const enemyData of enemies){if(!enemyData.alive&&enemyData.respawnAt>0&&elapsedTime>=enemyData.respawnAt){enemyData.alive=true;enemyData.health=enemyData.maxHealth;enemyData.group.position.set(enemyData.spawnX,terrainHeight(enemyData.spawnX,enemyData.spawnZ)-.18,enemyData.spawnZ);enemyData.group.visible=true;enemyData.attackCooldown=2.5;enemyData.respawnAt=0;}}\n// Collect dropped cores and advance the contract.
+// Respawn wildlife after a quiet interval, keeping explored areas alive.
+for(const enemyData of enemies){if(!enemyData.alive&&enemyData.respawnAt>0&&elapsedTime>=enemyData.respawnAt){enemyData.alive=true;enemyData.health=enemyData.maxHealth;enemyData.group.position.set(enemyData.spawnX,terrainHeight(enemyData.spawnX,enemyData.spawnZ)-.18,enemyData.spawnZ);enemyData.group.visible=true;enemyData.attackCooldown=2.5;enemyData.respawnAt=0;}}
+// Collect dropped cores and advance the contract.
 for(let i=lootItems.length-1;i>=0;i--){
  const item=lootItems[i];item.mesh.rotation.y+=dt*1.8;item.mesh.position.y=item.sourceY+Math.sin(performance.now()*.003+item.phase)*.13;
  if(player.position.distanceTo(item.mesh.position)<1.8){
