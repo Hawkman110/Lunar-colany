@@ -62,18 +62,18 @@ const glow=new THREE.Mesh(new THREE.SphereGeometry(9.7,32,24),new THREE.MeshBasi
 
 // Rocky horizon silhouettes.
 const ridgeMats=[mat(0x454b58),mat(0x555965),mat(0x62636a)];
-for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=83+(i%5)*4,h=8+(i%7)*2.5;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,2),ridgeMats[i%3]);m.position.set(Math.cos(a)*r,h*.28,Math.sin(a)*r);m.scale.set(8+(i%4)*3,h,7+(i%3)*3);m.rotation.set(i*.17,i*.63,i*.11);m.receiveShadow=true;scene.add(m);}
+for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=205+(i%5)*6,h=7+(i%7)*2.1;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,2),ridgeMats[i%3]);m.position.set(Math.cos(a)*r,h*.28,Math.sin(a)*r);m.scale.set(8+(i%4)*3,h,7+(i%3)*3);m.rotation.set(i*.17,i*.63,i*.11);m.receiveShadow=true;scene.add(m);}
 
 // Crater bowls and rims are sculpted directly into the terrain mesh above.
 
 // Instanced stones keep the richer ground affordable on phones.
 const stoneMats=[mat(0x77766c),mat(0x626b68),mat(0x9a907b),mat(0x505b59)];
 const stoneGeo=new THREE.DodecahedronGeometry(1,0);
-for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],150);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<600;i++){if(i%4!==k)continue;const a=i*2.137,r=5+(i%29)*2.2;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)-.08,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
+for(let k=0;k<stoneMats.length;k++){const inst=new THREE.InstancedMesh(stoneGeo,stoneMats[k],450);const dummy=new THREE.Object3D();let n=0;for(let i=0;i<1800;i++){if(i%4!==k)continue;const a=i*2.399963,r=12+Math.sqrt(i/1800)*174;const sx=Math.cos(a)*r,sz=Math.sin(a)*r;dummy.position.set(sx,terrainHeight(sx,sz)-.08,sz);const s=.12+(i%8)*.075;dummy.scale.set(s*(1+i%3*.2),s*.65,s*(.8+i%2*.3));dummy.rotation.set(i*.31,i*1.13,i*.23);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}inst.count=n;inst.castShadow=true;inst.receiveShadow=true;scene.add(inst);}
 
 // Larger fractured boulders with small companion stones.
 const boulderMats=[mat(0x77796f),mat(0x5e6863),mat(0x928a78)];
-for(let i=0;i<33;i++){const a=i*2.41,r=14+(i%7)*7.5,s=.9+(i%4)*.48;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+for(let i=0;i<78;i++){const a=i*2.399963,r=18+Math.sqrt(i/78)*170,s=.62+(i%5)*.2;const b=new THREE.Mesh(new THREE.IcosahedronGeometry(s,1),boulderMats[i%3]);const bx=Math.cos(a)*r,bz=Math.sin(a)*r;b.position.set(bx,terrainHeight(bx,bz)-.18+s*.58,bz);b.rotation.set(i*.37,i*1.71,i*.29);b.scale.set(1.35,.85,1.05);b.castShadow=true;b.receiveShadow=true;scene.add(b);
 for(let j=0;j<3;j++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(s*.22,0),boulderMats[(i+j)%3]);const px=b.position.x+Math.sin(a+j*2)*s*1.5,pz=b.position.z+Math.cos(a+j*2)*s*1.5;peb.position.set(px,terrainHeight(px,pz)-.18+s*.12,pz);peb.castShadow=true;scene.add(peb);}}
 
 
@@ -86,8 +86,8 @@ const crystalGeo=new THREE.ConeGeometry(1,1,5,1);
 const shardGeo=new THREE.OctahedronGeometry(1,0);
 const stemGeo=new THREE.CylinderGeometry(.045,.11,1,5);
 const leafGeo=new THREE.SphereGeometry(1,7,5);
-for(let i=0;i<58;i++){
- const a=i*2.399,r=9+(i%11)*4.25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+for(let i=0;i<160;i++){
+ const a=i*2.399963,r=12+Math.sqrt(i/160)*172,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x+5,z+8)<7)continue;
  const cluster=new THREE.Group();scene.add(cluster);cluster.position.set(x,terrainHeight(x,z)-.16,z);
  for(let j=0;j<3+(i%3);j++){
@@ -99,8 +99,8 @@ for(let i=0;i<58;i++){
   const shard=new THREE.Mesh(shardGeo,crystalMat);shard.position.set(Math.cos(angle)*rad*1.5,.18,Math.sin(angle)*rad*1.5);shard.scale.setScalar(.13+(j%2)*.07);cluster.add(shard);
  }
 }
-for(let i=0;i<76;i++){
- const a=i*2.17,r=7+(i%13)*3.65,x=Math.cos(a)*r,z=Math.sin(a)*r;
+for(let i=0;i<220;i++){
+ const a=i*2.17+1.1,r=10+Math.sqrt(i/220)*174,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x+5,z+8)<6)continue;
  const plant=new THREE.Group();scene.add(plant);plant.position.set(x,terrainHeight(x,z)-.16,z);plant.rotation.y=a;
  const stem=new THREE.Mesh(stemGeo,floraMats[i%3]);stem.position.y=.48;stem.scale.set(1,1+(i%3)*.25,1);plant.add(stem);
@@ -113,8 +113,8 @@ for(let i=0;i<76;i++){
 }
 const ventMat=new THREE.MeshStandardMaterial({color:0x566c68,metalness:.3,roughness:.8});
 const ventGlow=new THREE.MeshBasicMaterial({color:0xff9b69});
-for(let i=0;i<16;i++){
- const a=i*2.4,r=18+(i%5)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
+for(let i=0;i<42;i++){
+ const a=i*2.4+.7,r=16+Math.sqrt(i/42)*166,x=Math.cos(a)*r,z=Math.sin(a)*r;
  const vent=new THREE.Group();scene.add(vent);vent.position.set(x,terrainHeight(x,z)-.12,z);
  const rock=new THREE.Mesh(new THREE.CylinderGeometry(.65,.95,.55,7),ventMat);rock.position.y=.25;rock.rotation.y=a;vent.add(rock);
  for(let j=0;j<3;j++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,.7,6),ventMat);tube.position.set(Math.cos(j*2.1)*.38,.75,Math.sin(j*2.1)*.38);tube.rotation.z=(j-1)*.28;vent.add(tube);}
@@ -207,7 +207,7 @@ function createEnemy(x,z,index){
  enemies.push(enemyData);return enemyData;
 }
 createEnemy(12,-22,0);createEnemy(-19,-30,1);createEnemy(25,-39,2);createEnemy(34,8,3);createEnemy(-36,12,4);createEnemy(8,-52,5);createEnemy(-48,-42,6);
-const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);const laserMaterial=new THREE.LineBasicMaterial({color:0x8fffee,transparent:true,opacity:.95,depthTest:false});const laserBeam=new THREE.Line(new THREE.BufferGeometry(),laserMaterial);laserBeam.frustumCulled=false;laserBeam.renderOrder=10;laserBeam.visible=false;scene.add(laserBeam);let laserTimer=0;
+const raycaster=new THREE.Raycaster(),centerAim=new THREE.Vector2(0,0);const laserCoreMat=new THREE.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:1,depthTest:false,depthWrite:false,toneMapped:false});const laserGlowMat=new THREE.MeshBasicMaterial({color:0x27f4e6,transparent:true,opacity:.72,depthTest:false,depthWrite:false,toneMapped:false});const laserGeometry=new THREE.CylinderGeometry(.045,.045,1,8);const laserGlowGeometry=new THREE.CylinderGeometry(.13,.13,1,8);const laserBeam=new THREE.Group();const laserGlow=new THREE.Mesh(laserGlowGeometry,laserGlowMat);const laserCore=new THREE.Mesh(laserGeometry,laserCoreMat);laserBeam.add(laserGlow,laserCore);laserBeam.renderOrder=10;laserBeam.visible=false;scene.add(laserBeam);let laserTimer=0;
 const targetInfo=document.getElementById("targetInfo"),enemyFill=document.getElementById("enemyFill"),targetStatus=document.getElementById("targetStatus"),healthFill=document.getElementById("healthFill"),healthText=document.getElementById("healthText"),creditsText=document.getElementById("credits"),crosshair=document.getElementById("crosshair");
 const statsButton=document.getElementById("stats"),menuShade=document.getElementById("menuShade"),menuContent=document.getElementById("menuContent"),menuTabs=document.getElementById("menuTabs");let menuOpen=false,activeTab="weapons",fieldRations=0,activeContainer=null;const inventory={weapons:[{id:"sidearm",name:"Frontier Sidearm",slot:"weapon",damage:16,description:"Standard issue automatic sidearm."}],gear:[],misc:[]};const equipped={weapon:"sidearm",head:null,chest:null,legs:null};const gearSlots=["head","chest","legs"];const cacheLoot=[
 [{id:"carbine",name:"Frontier Carbine",slot:"weapon",damage:24,description:"A dependable long-range frontier rifle."},{id:"helmet",name:"Surveyor Helmet",slot:"head",resistance:.05,description:"A reinforced helmet with a clear field visor."},{id:"medgel",name:"Medical Gel",quantity:2,description:"Single-use suit repair gel."}],
@@ -247,7 +247,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 const move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),clock=new THREE.Clock(),cameraTarget=new THREE.Vector3(),rayDirection=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;fireCooldown-=dt;enemyAttackCooldown-=dt;if(laserTimer>0){laserTimer-=dt;laserMaterial.opacity=Math.max(0,laserTimer/.09);if(laserTimer<=0)laserBeam.visible=false;}if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsedTime+=dt;fireCooldown-=dt;enemyAttackCooldown-=dt;if(laserTimer>0){laserTimer-=dt;const fade=Math.max(0,laserTimer/.22);laserCoreMat.opacity=fade;laserGlowMat.opacity=fade*.72;if(laserTimer<=0)laserBeam.visible=false;}if(discoveryTimer>0){discoveryTimer-=dt;if(discoveryTimer<=0)discoveries.classList.remove("visible");}if(damageFlash>0){damageFlash-=dt;damageVignette.style.opacity=String(Math.max(0,damageFlash/.28)*.72);}if(respawnTimer>0){respawnTimer-=dt;if(respawnTimer<=0){player.position.set(-5,terrainHeight(-5,-13)-.18,-13);playerHealth=100;healthFill.style.width="100%";healthText.textContent="100 / 100";message.textContent="STABILIZED AT FIELD OUTPOST · VITALS RESTORED";lastDamageTime=elapsedTime;}}if(playerHealth>0&&respawnTimer<=0&&elapsedTime-lastDamageTime>9&&playerHealth<100){playerHealth=Math.min(100,playerHealth+8*dt);healthFill.style.width=playerHealth+"%";healthText.textContent=Math.ceil(playerHealth)+" / 100";}
 let x=joyX,y=-joyY;if(keys.has('KeyA')||keys.has('ArrowLeft'))x-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))x+=1;if(keys.has('KeyW')||keys.has('ArrowUp'))y+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))y-=1;
 forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
 move.set(0,0,0).addScaledVector(right,x).addScaledVector(forward,y);const input=move.length();
@@ -282,7 +282,7 @@ if(aimedEnemy&&playerHealth>0&&respawnTimer<=0){
  targetStatus.textContent="TARGET ACQUIRED · AUTO FIRE";
  enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
  if(fireCooldown<=0){
-  aimedEnemy.health=Math.max(0,aimedEnemy.health-(itemById(equipped.weapon)?.damage||0));fireCooldown=.24;laserBeam.geometry.setFromPoints([camera.position.clone(),aimedHit.point.clone()]);laserBeam.visible=true;laserTimer=.09;laserMaterial.opacity=.95;
+  aimedEnemy.health=Math.max(0,aimedEnemy.health-(itemById(equipped.weapon)?.damage||0));fireCooldown=.24;const beamDirection=aimedHit.point.clone().sub(camera.position),beamLength=beamDirection.length();laserBeam.position.copy(camera.position).add(aimedHit.point).multiplyScalar(.5);laserBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),beamDirection.normalize());laserCore.scale.set(1,beamLength,1);laserGlow.scale.set(1,beamLength,1);laserCoreMat.opacity=1;laserGlowMat.opacity=.72;laserBeam.visible=true;laserTimer=.22;
   enemyFill.style.width=(aimedEnemy.health/aimedEnemy.maxHealth*100)+"%";
   if(aimedEnemy.health<=0){
    aimedEnemy.alive=false;aimedEnemy.group.visible=false;aimedEnemy.respawnAt=elapsedTime+24;credits+=35;creditsText.textContent="CREDITS · "+credits;
